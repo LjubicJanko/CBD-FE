@@ -57,6 +57,8 @@ export type OrderStatusHistory = {
   relatedOrderNames?: string[] | null;
   status: OrderStatus | null;
   executionStatus: OrderExecutionStatus | null;
+  /** Read-only. Set only on execution-status rows; null/omitted otherwise. */
+  previousExecutionStatus?: OrderExecutionStatus | null;
   closingComment: string | null;
   creationTime: string;
   user: string | null;

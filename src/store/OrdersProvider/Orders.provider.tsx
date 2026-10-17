@@ -75,7 +75,7 @@ const mergeOrderResponse = (
 
 const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
   const { children } = props;
-  const { params: queryParams } = useQueryParams();
+  const { params: queryParams, setQParam } = useQueryParams();
   const isAdmin = useIsCompanyAdmin();
 
   // Only the keys the list filters on: unrelated query params (for example the
@@ -113,6 +113,7 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
   const selectedOrderIdRef = useRef<number>(-1);
   const orderVersionRef = useRef(0);
   const paymentsVersionRef = useRef(0);
+  const lastFetchedTotalRef = useRef<number | null>(null);
 
   const mapOrderToOverview = useCallback((order: Order) => {
     const shippedHistoryStatus = order.statusHistory?.find(
@@ -213,6 +214,7 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
 
   const fetchOrders = useCallback(async () => {
     setIsLoading(true);
+    lastFetchedTotalRef.current = null;
     try {
       const isPageUnchanged = lastPageValueRef.current === page;
 
@@ -247,12 +249,25 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
       setTotalElements(response.totalElements);
       setOrders(response.data);
       lastPageValueRef.current = response.page;
+      lastFetchedTotalRef.current = response.totalElements;
     } catch (error) {
       console.error(error);
     } finally {
       setIsLoading(false);
     }
   }, [page, params, perPage]);
+
+  // After a status change the order may have left the current filter. Refetch,
+  // and if the archive view is now empty, fall back to the active view.
+  const refreshOrdersAfterStatusChange = useCallback(async () => {
+    await fetchOrders();
+    if (
+      lastFetchedTotalRef.current === 0 &&
+      params[Q_PARAM.EXECUTION_STATUS] === 'ARCHIVED'
+    ) {
+      setQParam(Q_PARAM.EXECUTION_STATUS, 'ACTIVE');
+    }
+  }, [fetchOrders, params, setQParam]);
 
   const fetchSelectedOrder = useCallback(
     async (orderId: number) => {
@@ -311,6 +326,7 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
       applyOrderResponse,
       removeOrderInOverviewList,
       fetchOrders,
+      refreshOrdersAfterStatusChange,
       fetchSelectedOrderPayments,
       setSelectedOrder,
       setPage,
@@ -328,6 +344,7 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
       applyOrderResponse,
       removeOrderInOverviewList,
       fetchOrders,
+      refreshOrdersAfterStatusChange,
       fetchSelectedOrderPayments,
       updatePaymentInOverview,
     ]

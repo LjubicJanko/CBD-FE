@@ -32,6 +32,12 @@ export const ChangeHistoryContainer = styled.div`
       }
     }
 
+    &__transition {
+      font-size: 0.85em;
+      font-weight: normal;
+      color: ${theme.SECONDARY_1};
+    }
+
     &__print-files {
       margin-top: 4px;
     }

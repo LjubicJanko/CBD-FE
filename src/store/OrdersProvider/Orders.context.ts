@@ -18,6 +18,7 @@ interface OrdersContext {
   applyOrderResponse: (response: OrderMutationResponse) => void;
   removeOrderInOverviewList: (orderToUpdate: Order) => void;
   fetchOrders: () => Promise<void>;
+  refreshOrdersAfterStatusChange: () => Promise<void>;
   fetchSelectedOrderPayments: (orderId: number) => Promise<void>;
   setPage: React.Dispatch<React.SetStateAction<number>>;
   setSelectedOrder: Dispatch<SetStateAction<Order | null>>;
@@ -39,6 +40,7 @@ export default createContext<OrdersContext>({
   applyOrderResponse: () => {},
   removeOrderInOverviewList: () => {},
   fetchOrders: () => new Promise(() => {}),
+  refreshOrdersAfterStatusChange: () => new Promise(() => {}),
   fetchSelectedOrderPayments: () => new Promise(() => {}),
   setPage: () => {},
   setSelectedOrder: () => {},

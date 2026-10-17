@@ -6,6 +6,7 @@ import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
 import MergeIcon from '@mui/icons-material/CallMerge';
 import PauseIcon from '@mui/icons-material/Pause';
 import ReplayIcon from '@mui/icons-material/Replay';
+import UnarchiveOutlinedIcon from '@mui/icons-material/UnarchiveOutlined';
 import {
   Box,
   Button,
@@ -22,6 +23,7 @@ import {
   Tabs,
   Tooltip,
 } from '@mui/material';
+import axios from 'axios';
 import classNames from 'classnames';
 import React, { useCallback, useContext, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -50,6 +52,12 @@ import OrderInfoOverview from './components/order-info-overview/OrderInfoOvervie
 import OrderPayments from './components/order-payments/OrderPayments.component';
 import ContactInfoForm from './components/contact-info-form/ContactInfoForm.component';
 import CombineExtensionsModal from '../modals/combine-extensions/CombineExtensionsModal.component';
+
+// Mirrors the `description` property of the backend's 403 ProblemDetail
+// (GlobalExceptionHandler, AccessDeniedException). Keep in sync with the BE.
+// privateClient only inspects `data.message` for 403s, so this does not
+// interfere with its recovery logic.
+const STATUS_FORBIDDEN_DESCRIPTION ='You are not authorized to access this resource';
 
 const EMPTY_CONFIRM_MODAL: ConfirmModalProps = {
   isOpen: false,
@@ -91,6 +99,7 @@ const OrderDetailsComponent = () => {
     setSelectedOrderId,
     applyOrderResponse,
     removeOrderInOverviewList,
+    refreshOrdersAfterStatusChange,
   } = useContext(OrdersContext);
 
   const privileges = usePrivileges();
@@ -215,11 +224,16 @@ const OrderDetailsComponent = () => {
   );
 
   const openConfirmModal = useCallback(
-    (text: string, onConfirm: (note: string) => void, hideNote?: boolean) => {
+    (
+      text: string,
+      onConfirm: (note: string) => void,
+      options: { hideNote?: boolean; optionalNote?: boolean } = {}
+    ) => {
       setConfirmModalProps({
         isOpen: true,
         text,
-        hideNote: hideNote,
+        hideNote: options.hideNote,
+        optionalNote: options.optionalNote,
         onConfirm,
         onCancel: resetConfirmModal,
       });
@@ -230,6 +244,7 @@ const OrderDetailsComponent = () => {
   const changeOrderStatus = useCallback(
     async (status: OrderExecutionStatusEnum, note: string) => {
       if (!selectedOrder || !selectedOrder?.id) return;
+      let succeeded = false;
       try {
         const orderResponse = await orderService.changeExecutionStatus(
           selectedOrder.id,
@@ -238,14 +253,29 @@ const OrderDetailsComponent = () => {
         );
         showSnackbar(t('status-changed'), 'success');
         applyOrderResponse(orderResponse);
+        succeeded = true;
       } catch (error) {
         console.error(error);
-        showSnackbar(t('execution-status-change-failed'), 'error');
+        const isForbidden =
+          axios.isAxiosError(error) &&
+          error.response?.status === 403 &&
+          error.response.data?.description === STATUS_FORBIDDEN_DESCRIPTION;
+        showSnackbar(
+          t(
+            isForbidden
+              ? 'status-change-forbidden'
+              : 'execution-status-change-failed'
+          ),
+          'error'
+        );
       }
       resetConfirmModal();
+      // The order may have left the current filter, so re-sync the list.
+      if (succeeded) await refreshOrdersAfterStatusChange();
     },
     [
       selectedOrder,
+      refreshOrdersAfterStatusChange,
       resetConfirmModal,
       showSnackbar,
       t,
@@ -297,7 +327,7 @@ const OrderDetailsComponent = () => {
             t('reactivate-confirm'),
             (note: string) =>
               changeOrderStatus(OrderExecutionStatusEnum.ACTIVE, note),
-            true
+            { hideNote: true }
           ),
       },
       {
@@ -316,7 +346,9 @@ const OrderDetailsComponent = () => {
         label: t('delete'),
         icon: <DeleteIcon />,
         onClick: () =>
-          openConfirmModal(t('delete-confirm'), handleDeleteOrder, true),
+          openConfirmModal(t('delete-confirm'), handleDeleteOrder, {
+            hideNote: true,
+          }),
       },
       {
         show: canArchive,
@@ -327,7 +359,19 @@ const OrderDetailsComponent = () => {
             t('archive-title'),
             (note: string) =>
               changeOrderStatus(OrderExecutionStatusEnum.ARCHIVED, note),
-            true
+            { hideNote: true }
+          ),
+      },
+      {
+        show: isAdmin && isArchived,
+        label: t('restore'),
+        icon: <UnarchiveOutlinedIcon />,
+        onClick: () =>
+          openConfirmModal(
+            t('restore-confirm'),
+            (note: string) =>
+              changeOrderStatus(OrderExecutionStatusEnum.ACTIVE, note),
+            { optionalNote: true }
           ),
       },
       {
@@ -343,6 +387,8 @@ const OrderDetailsComponent = () => {
       canArchive,
       changeOrderStatus,
       handleDeleteOrder,
+      isAdmin,
+      isArchived,
       isPaused,
       openConfirmModal,
       privileges.canCancelOrder,

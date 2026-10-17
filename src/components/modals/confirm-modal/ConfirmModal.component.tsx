@@ -1,12 +1,13 @@
 import { Button, TextField } from '@mui/material';
 import * as Styled from './ConfirmModal.styles';
 import { useTranslation } from 'react-i18next';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export type ConfirmModalProps = {
   text: string;
   isOpen: boolean;
   hideNote?: boolean;
+  optionalNote?: boolean;
   onConfirm: (note: string) => void;
   onCancel: () => void;
 };
@@ -15,11 +16,16 @@ const ConfirmModal = ({
   text,
   isOpen,
   hideNote = false,
+  optionalNote = false,
   onConfirm,
   onCancel,
 }: ConfirmModalProps) => {
   const { t } = useTranslation();
   const [note, setNote] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) setNote('');
+  }, [isOpen]);
 
   return (
     <Styled.ConfirmModalContainer
@@ -32,7 +38,7 @@ const ConfirmModal = ({
       {!hideNote && (
         <TextField
           className="comment-input"
-          label={t('comment')}
+          label={optionalNote ? t('comment-optional') : t('comment')}
           name="closingComment"
           type="text"
           fullWidth
@@ -48,8 +54,8 @@ const ConfirmModal = ({
         </Button>
         <Button
           className="actions__confirm"
-          disabled={note === '' && !hideNote}
-          onClick={() => onConfirm(note)}
+          disabled={!hideNote && !optionalNote && note === ''}
+          onClick={() => onConfirm(optionalNote ? note.trim() : note)}
           variant='contained'
         >
           {t('confirm')}

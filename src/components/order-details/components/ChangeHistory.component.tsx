@@ -33,9 +33,37 @@ const getStatusLabel = (row: OrderStatusHistory, t: (key: string) => string): st
     return t('archived');
   }
   if (row.executionStatus === OrderExecutionStatusEnum.ACTIVE) {
+    if (
+      row.previousExecutionStatus === OrderExecutionStatusEnum.ARCHIVED ||
+      row.previousExecutionStatus === OrderExecutionStatusEnum.CANCELED
+    ) {
+      return t('restored');
+    }
     return t('reactivated');
   }
   return row.status ? t(row.status) : '';
+};
+
+const executionStatusNameKeys = new Map<string, string>([
+  [OrderExecutionStatusEnum.ACTIVE, 'execution-status-active'],
+  [OrderExecutionStatusEnum.PAUSED, 'paused'],
+  [OrderExecutionStatusEnum.CANCELED, 'canceled'],
+  [OrderExecutionStatusEnum.ARCHIVED, 'archived'],
+]);
+
+const getTransitionLabel = (
+  row: OrderStatusHistory,
+  t: (key: string) => string
+): string | null => {
+  if (row.eventType === 'COMBINED') return null;
+  const fromKey = row.previousExecutionStatus
+    ? executionStatusNameKeys.get(row.previousExecutionStatus)
+    : undefined;
+  const toKey = row.executionStatus
+    ? executionStatusNameKeys.get(row.executionStatus)
+    : undefined;
+  if (!fromKey || !toKey) return null;
+  return `${t(fromKey)} → ${t(toKey)}`;
 };
 
 const isExecutionStatusEntry = (row: OrderStatusHistory): boolean => {
@@ -68,52 +96,60 @@ const ChangeHistoryComponent = ({ orderId, statusHistory }: ChangeHistoryProps) 
           </TableRow>
         </TableHead>
         <TableBody>
-          {statusHistory.map((row) => (
-            <TableRow
-              key={row.id}
-              className={classNames('change-history__row', {
-                'change-history__row--paused': row.executionStatus === OrderExecutionStatusEnum.PAUSED,
-                'change-history__row--reactivated': row.executionStatus === OrderExecutionStatusEnum.ACTIVE,
-              })}
-              sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
-            >
-              <TableCell
-                component="th"
-                scope="row"
-                data-label={t('status')}
-                className={classNames(
-                  'change-history__cell',
-                  'change-history__cell--status',
-                  {
-                    'change-history__cell--execution-status': isExecutionStatusEntry(row),
-                  }
-                )}
+          {statusHistory.map((row) => {
+            const transitionLabel = getTransitionLabel(row, t);
+            return (
+              <TableRow
+                key={row.id}
+                className={classNames('change-history__row', {
+                  'change-history__row--paused': row.executionStatus === OrderExecutionStatusEnum.PAUSED,
+                  'change-history__row--reactivated': row.executionStatus === OrderExecutionStatusEnum.ACTIVE,
+                })}
+                sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
               >
-                <div>{getStatusLabel(row, t)}</div>
-              </TableCell>
-              <TableCell data-label={t('user')} className="change-history__cell change-history__cell--user">
-                {row.user}
-              </TableCell>
-              <TableCell data-label={t('comment')} className="change-history__cell change-history__cell--comment">
-                {row.eventType === 'COMBINED' && row.relatedOrderNames?.length
-                  ? t('combined-with', { names: row.relatedOrderNames.join(', ') })
-                  : row.closingComment}
-                {row.status === OrderStatusEnum.PRINT_READY &&
-                  row.eventType !== 'COMBINED' &&
-                  isSafeHttpsHref(row.printFilesUrl) && (
-                    <div className="change-history__print-files">
-                      <PrintFilesLink url={row.printFilesUrl} />
+                <TableCell
+                  component="th"
+                  scope="row"
+                  data-label={t('status')}
+                  className={classNames(
+                    'change-history__cell',
+                    'change-history__cell--status',
+                    {
+                      'change-history__cell--execution-status': isExecutionStatusEntry(row),
+                    }
+                  )}
+                >
+                  <div>{getStatusLabel(row, t)}</div>
+                  {transitionLabel && (
+                    <div className="change-history__transition">
+                      {transitionLabel}
                     </div>
                   )}
-              </TableCell>
-              <TableCell data-label={t('timestamp')} className="change-history__cell change-history__cell--timestamp">
-                <p>{dayjs(row.creationTime).format('DD.MM.YYYY HH:mm')}</p>
-                {row.status === OrderStatusEnum.SHIPPED && (
-                  <ShippedInfoTooltip row={row} orderId={orderId} />
-                )}
-              </TableCell>
-            </TableRow>
-          ))}
+                </TableCell>
+                <TableCell data-label={t('user')} className="change-history__cell change-history__cell--user">
+                  {row.user}
+                </TableCell>
+                <TableCell data-label={t('comment')} className="change-history__cell change-history__cell--comment">
+                  {row.eventType === 'COMBINED' && row.relatedOrderNames?.length
+                    ? t('combined-with', { names: row.relatedOrderNames.join(', ') })
+                    : row.closingComment}
+                  {row.status === OrderStatusEnum.PRINT_READY &&
+                    row.eventType !== 'COMBINED' &&
+                    isSafeHttpsHref(row.printFilesUrl) && (
+                      <div className="change-history__print-files">
+                        <PrintFilesLink url={row.printFilesUrl} />
+                      </div>
+                    )}
+                </TableCell>
+                <TableCell data-label={t('timestamp')} className="change-history__cell change-history__cell--timestamp">
+                  <p>{dayjs(row.creationTime).format('DD.MM.YYYY HH:mm')}</p>
+                  {row.status === OrderStatusEnum.SHIPPED && (
+                    <ShippedInfoTooltip row={row} orderId={orderId} />
+                  )}
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
     </Styled.ChangeHistoryContainer>
