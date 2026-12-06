@@ -236,6 +236,7 @@
         "actions": "Actions",
         "deactivate": "Deactivate",
         "deactivateTitle": "Deactivate tenant",
+        "deactivateConfirm": "Are you sure you want to deactivate {{name}}?",
         "inactiveLabel": "Inactive",
         "logo": "Logo",
         "uploadLogo": "Upload logo",

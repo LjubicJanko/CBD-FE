@@ -19,7 +19,8 @@ If `qa-report.md` shows lint, build or tests failing, say so at the top of your 
 3. **Project conventions.** Read `.claude/skills/cbd-review/SKILL.md` and apply its checklist (privilege gating, superadmin `X-Tenant-Id` handling, 403/410/498 handling in `privateClient`, service layer, Context state, i18n and `CBD-Locales` publishing, styling, naming). Don't restate it here; apply it.
 4. **Backend contract.** If the change calls a new or changed endpoint, check the TypeScript types match what CBD-be actually returns (its DTOs and `ApiContractTest`), when you can see that repo. If you can't, list it as something to verify.
 5. **Tests.** Do the tests assert behavior rather than just render? Cross-check `hardening-report.md`: any surviving mutation that wasn't closed is a finding.
-6. **Open hand-offs.** Anything earlier stages left for a person: Translations to publish, new dependencies, dead files cleaner reported, correctness issues cleaner reported but didn't fix.
+6. **Translations.** Every `t('…')` key the diff adds exists, with identical text, in both `public/locales/{en,rs}` and the `CBD-Locales` branch coder reported. A key missing from `CBD-Locales` is a must-fix.
+7. **Open hand-offs.** Anything earlier stages left for a person: new dependencies, dead files cleaner reported, correctness issues cleaner reported but didn't fix.
 
 ## Report
 Lead with a verdict: **Ready to merge**, **Ready after fixes**, or **Not ready**, in one sentence.

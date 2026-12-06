@@ -83,7 +83,7 @@ Five Context providers wrap the app in `App.tsx`:
 - `VITE_API_URL`, backend API base URL (accessed via `import.meta.env.VITE_API_URL`)
 - `VITE_TENANT_SLUG`, default tenant slug for the public home page link and the legacy `/track?id=` redirect. When unset, the home page hides the order-extension entry point.
 - `VITE_LOCAL_SCAN_ORIGIN`, dev-only (gated on `import.meta.env.DEV`, never applies to a production build). Overrides the origin encoded into the printed attendance QR code (`src/pages/locations/Locations.page.tsx`), which otherwise defaults to `window.location.origin`. Needed because a phone camera can't resolve `localhost`, set it to your machine's LAN address (e.g. `http://192.168.1.14:5173`, matching whatever port `npm run dev` reports) to test the scan flow from a real device.
-- Translations are loaded at runtime from the remote repo `ljubicjanko.github.io/CBD-Locales` (see `src/i18n.js`). `public/locales/{en,rs}/translation.json` is no longer served; the two copies are synced by hand, so new keys must also be pushed to `CBD-Locales` before the code that uses them ships (GitHub Pages caches for ~10 minutes).
+- Translations are loaded at runtime from the remote repo `ljubicjanko.github.io/CBD-Locales` (see `src/i18n.js`). `public/locales/{en,rs}/translation.json` is no longer served but is kept identical to `CBD-Locales`. Every change that adds or changes a key also opens a `CBD-Locales` PR with the same keys (squashed, assigned to the user), merged no later than the code that uses them. Merging to `CBD-Locales` `main` publishes automatically via GitHub Pages ("pages build and deployment"); the live site can lag ~10 minutes because of Pages caching, and no CBD-FE redeploy is needed.
 
 ## Code Style
 - **Prettier**: single quotes, 4-space tabs, trailing commas (es5), semicolons
@@ -95,11 +95,11 @@ Five Context providers wrap the app in `App.tsx`:
 When asked to "run the pipeline" (or to build a feature/fix "through the pipeline"), run these agents in order, one `docs/specs/<slug>/` per task:
 
 1. **specifier** — proposes a spec and waits for explicit approval; only then writes `spec.md` + `<slug>.feature`. Never skip this gate.
-2. **coder** — implements the approved spec and writes tests from the Gherkin scenarios.
+2. **coder** — implements the approved spec and writes tests from the Gherkin scenarios. New translation keys go into both `public/locales` and a `CBD-Locales` branch with the same name; when the pipeline ends, commit that branch too and open its `CBD-Locales` PR next to this repo's PR.
 3. **hardener** — mutation-tests coder's code against coder's tests; writes `hardening-report.md`. If mutations survive, send the gaps back to coder before moving on.
 4. **cleaner** — lint/format/simplify the spec's files, behavior-preserving only.
 5. **qa** — full lint, build and test sweep; writes `qa-report.md`. A failure goes back to coder.
 6. **reviewer** — reviews the diff against the spec and this repo's conventions; writes `review.md`. Must-fix findings go back to coder (then re-run qa and reviewer).
 7. **Spec cleanup (always, when the pipeline is over)** — once the reviewer's final verdict has been relayed to the user (no must-fix loop left), delete the whole `docs/specs/<slug>/` folder: `spec.md`, the `.feature` file and every report (`hardening-report.md`, `cleanup-report.md`, `qa-report.md`, `review.md`). Remove `docs/specs/` too if it is then empty. Spec artifacts are working files for the pipeline only and must never be committed or left in the codebase; nothing outside `docs/specs/` (code, tests, comments) may reference them. Run `git status` to confirm none remain before committing or opening the PR.
 
-Stop and tell the user at each hand-off that needs them: spec approval, new dependencies, translations to publish to `CBD-Locales`, and the final review verdict. If the feature also needs backend changes, run CBD-be's own pipeline (its `.claude/agents/`) with the same slug, backend first, so the API exists before the frontend uses it.
+Stop and tell the user at each hand-off that needs them: spec approval, new dependencies, and the final review verdict (include the `CBD-Locales` PR link when there is one, and remind them to merge it no later than the code). If the feature also needs backend changes, run CBD-be's own pipeline (its `.claude/agents/`) with the same slug, backend first, so the API exists before the frontend uses it.
