@@ -90,6 +90,8 @@ const BannerCard = ({
             <div className="banner-card__content">
                 <h2>{banner.title}</h2>
                 <p>{banner.text}</p>
+                {banner.titleEn && <h2>{banner.titleEn}</h2>}
+                {banner.textEn && <p>{banner.textEn}</p>}
             </div>
             {banner.activePages.length > 0 && (
                 <div className="banner-card__locations">
