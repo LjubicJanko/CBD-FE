@@ -236,6 +236,7 @@
         "actions": "Akcije",
         "deactivate": "Deaktiviraj",
         "deactivateTitle": "Deaktiviraj klijenta",
+        "deactivateConfirm": "Da li si siguran da želiš da deaktiviraš klijenta {{name}}?",
         "inactiveLabel": "Neaktivan",
         "logo": "Logo",
         "uploadLogo": "Otpremi logo",
