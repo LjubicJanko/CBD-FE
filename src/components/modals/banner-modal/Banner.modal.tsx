@@ -4,6 +4,11 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as Yup from 'yup';
 import { Banner, CreateBannerData } from '../../../types/Banner';
+import {
+    BANNER_TEXT_MAX,
+    BANNER_TITLE_MAX,
+    toNullableTrimmed,
+} from '../../../util/banner';
 import * as Styled from './Banner.styles';
 
 export type BannerModalProps = {
@@ -26,14 +31,36 @@ const BannerModal = ({
     const initialValues: CreateBannerData = {
         title: banner?.title || '',
         text: banner?.text || '',
+        titleEn: banner?.titleEn || '',
+        textEn: banner?.textEn || '',
     };
 
     const validationSchema = Yup.object({
-        title: Yup.string(),
+        title: Yup.string().max(
+            BANNER_TITLE_MAX,
+            t('banner-max-length', { max: BANNER_TITLE_MAX })
+        ),
+        text: Yup.string().max(
+            BANNER_TEXT_MAX,
+            t('banner-max-length', { max: BANNER_TEXT_MAX })
+        ),
+        titleEn: Yup.string().max(
+            BANNER_TITLE_MAX,
+            t('banner-max-length', { max: BANNER_TITLE_MAX })
+        ),
+        textEn: Yup.string().max(
+            BANNER_TEXT_MAX,
+            t('banner-max-length', { max: BANNER_TEXT_MAX })
+        ),
     });
 
     const onSubmit = useCallback(
-        (createBannerData: CreateBannerData) => {
+        (values: CreateBannerData) => {
+            const createBannerData: CreateBannerData = {
+                ...values,
+                titleEn: toNullableTrimmed(values.titleEn),
+                textEn: toNullableTrimmed(values.textEn),
+            };
             if (banner) {
                 onEdit(createBannerData);
             } else {
@@ -79,6 +106,28 @@ const BannerModal = ({
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
                         helperText={formik.errors.text}
+                    />
+                    <TextField
+                        className="banner-modal__form__fields__title-en"
+                        label={t('banner-title-en')}
+                        name="titleEn"
+                        type="text"
+                        value={formik.values.titleEn}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
+                        helperText={formik.errors.titleEn}
+                    />
+                    <TextField
+                        className="banner-modal__form__fields__text-en"
+                        label={t('banner-text-en')}
+                        name="textEn"
+                        type="text"
+                        multiline
+                        rows={4}
+                        value={formik.values.textEn}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
+                        helperText={formik.errors.textEn}
                     />
                 </div>
 
