@@ -47,7 +47,8 @@ Walk each changed file through the checklist below. Only report a finding when y
 
 ### i18n
 - No user-facing hardcoded strings, every label goes through `react-i18next` (`t('...')`).
-- New keys must exist in **both** `public/locales/en/translation.json` and `public/locales/rs/translation.json` (fallback language is `rs`). A key added to only one is a finding.
+- New keys must exist in **both** `en` and `rs` (fallback language is `rs`). A key added to only one is a finding.
+- Translations are served at runtime from the separate `CBD-Locales` repo (see `src/i18n.js`), not from `public/locales/`. The local `public/locales/{en,rs}/translation.json` copies are kept in sync by hand, so a new key there must also be flagged as **needs publishing to CBD-Locales before release**, otherwise users see the raw key.
 
 ### Styling & conventions
 - Styled-components live in the sibling `.styles.tsx` file, imported into `.component.tsx`, not defined inline in the component.
