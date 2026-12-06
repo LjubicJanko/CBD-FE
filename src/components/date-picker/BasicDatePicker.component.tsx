@@ -2,6 +2,7 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs, { Dayjs } from 'dayjs';
+import { DATE_FORMAT } from '../../util/date';
 
 export type BasicDatePickerProps = {
   value?: Dayjs | string;
@@ -29,7 +30,7 @@ const BasicDatePickerComponent = ({
       <DatePicker
         className="date-picker"
         sx={{ marginTop: '8px' }}
-        format="DD.MM.YYYY"
+        format={DATE_FORMAT}
         label={label}
         onChange={onChange}
         disablePast={disablePast}

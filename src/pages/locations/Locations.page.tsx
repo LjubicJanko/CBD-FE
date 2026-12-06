@@ -15,7 +15,6 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import DownloadIcon from '@mui/icons-material/Download';
 import PrintIcon from '@mui/icons-material/Print';
 import { QRCodeCanvas } from 'qrcode.react';
-import dayjs from 'dayjs';
 import {
   useCallback,
   useContext,
@@ -42,6 +41,7 @@ import theme, { DEFAULT_COLORS } from '../../styles/theme';
 import { Feature } from '../../util/features';
 import { useHasFeature } from '../../hooks/useFeatures';
 import * as Styled from './Locations.styles';
+import { formatDateTime } from '../../util/date';
 
 // A phone scanning the printed QR can't resolve `localhost`, it needs the
 // dev machine's LAN address. window.location.origin only gives that if the
@@ -624,7 +624,7 @@ const LocationsPage = () => {
           {editing && (
             <p className="locations-dialog__hint">
               {t('locations.created-at')}:{' '}
-              {dayjs(editing.createdAt).format('YYYY-MM-DD HH:mm')}
+              {formatDateTime(editing.createdAt)}
             </p>
           )}
 

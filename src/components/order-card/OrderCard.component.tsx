@@ -14,6 +14,7 @@ import ReportProblemIcon from '@mui/icons-material/ReportProblem';
 import CallMergeIcon from '@mui/icons-material/CallMerge';
 import dayjs from 'dayjs';
 import { Rating, Tooltip } from '@mui/material';
+import { formatDate } from '../../util/date';
 
 export type OrderCardComponentProps = {
   order: OrderOverview;
@@ -105,7 +106,7 @@ const OrderCardComponent = ({
         {order.status !== OrderStatusEnum.DONE ? (
           <div className="order-card__footer__info">
             <p>{t('orderDetails.plannedEndingDate')}</p>
-            <p>{order.plannedEndingDate ? dayjs(order.plannedEndingDate).format('DD.MM.YYYY') : t('not-set')}</p>
+            <p>{formatDate(order.plannedEndingDate, t('not-set'))}</p>
             {isInPast && (
               <Tooltip title={'Prekoračeno vreme završetka!'}>
                 <ReportProblemIcon style={{ color: theme.PRIMARY_2 }} />
@@ -115,7 +116,7 @@ const OrderCardComponent = ({
         ) : (
           <div className="order-card__footer__info">
             <p>{t('orderDetails.dateWhenMovedToDone')}</p>
-            <p>{dayjs(order.dateWhenMovedToDone)?.format('DD.MM.YYYY')}</p>
+            <p>{formatDate(order.dateWhenMovedToDone)}</p>
           </div>
         )}
         <div className="order-card__footer__info">

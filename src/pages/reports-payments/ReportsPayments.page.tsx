@@ -12,10 +12,11 @@ import ReportFilterChip from '../../components/report-table/ReportFilterChip.com
 import useQueryParams from '../../hooks/useQueryParams';
 import theme from '../../styles/theme';
 import * as Styled from './ReportsPayments.styles';
+import { DATE_FORMAT } from '../../util/date';
 
 type ReportTab = 'payments' | 'unpaid';
 
-const DATE_FORMAT = 'YYYY-MM-DD';
+const API_DATE_FORMAT = 'YYYY-MM-DD';
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const parseDate = (value: string | undefined): Dayjs | null => {
@@ -37,7 +38,7 @@ const ReportsPaymentsPage = () => {
 
     // Default view is the whole history: no `from`, and `to` is today. Neither
     // bound can be after today.
-    const todayStr = dayjs().format(DATE_FORMAT);
+    const todayStr = dayjs().format(API_DATE_FORMAT);
     const today = useMemo(() => dayjs(todayStr), [todayStr]);
     const from = useMemo(() => {
         const parsed = parseDate(params.from);
@@ -47,14 +48,14 @@ const ReportsPaymentsPage = () => {
         const parsed = parseDate(params.to);
         return parsed && !parsed.isAfter(today, 'day') ? parsed : today;
     }, [params.to, today]);
-    const fromStr = from?.format(DATE_FORMAT);
-    const toStr = to.format(DATE_FORMAT);
+    const fromStr = from?.format(API_DATE_FORMAT);
+    const toStr = to.format(API_DATE_FORMAT);
     const isRangeValid = !from || !from.isAfter(to, 'day');
 
     const setBound = (key: 'from' | 'to', value: Dayjs) =>
         setMultipleQParams({
             [key]: (value.isAfter(today, 'day') ? today : value).format(
-                DATE_FORMAT
+                API_DATE_FORMAT
             ),
         });
 
@@ -80,7 +81,7 @@ const ReportsPaymentsPage = () => {
                             onChange={(val) => {
                                 if (val?.isValid()) setBound('from', val);
                             }}
-                            format="DD.MM.YYYY"
+                            format={DATE_FORMAT}
                             slotProps={{ textField: { size: 'small' } }}
                         />
                         <DatePicker
@@ -90,7 +91,7 @@ const ReportsPaymentsPage = () => {
                             onChange={(val) => {
                                 if (val?.isValid()) setBound('to', val);
                             }}
-                            format="DD.MM.YYYY"
+                            format={DATE_FORMAT}
                             slotProps={{ textField: { size: 'small' } }}
                         />
                         <ReportFilterChip

@@ -11,7 +11,6 @@ import {
 } from '@mui/material';
 import { AxiosError } from 'axios';
 import classNames from 'classnames';
-import dayjs from 'dayjs';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFormik } from 'formik';
@@ -34,6 +33,7 @@ import * as Styled from './IdTracking.styles';
 import theme from '../../styles/theme';
 import PageBanner from '../../components/page-banner/PageBanner.component';
 import ShareIcon from '@mui/icons-material/Share';
+import { formatDate } from '../../util/date';
 
 
 const IdTrackingPage = () => {
@@ -189,11 +189,6 @@ const IdTrackingPage = () => {
             }
         },
     });
-
-    const formatDate = useCallback(
-        (date: string) => dayjs(date).format('DD.MM.YYYY.'),
-        []
-    );
 
     const trackOrder = useCallback(
         async (slug: string, tid: string) => {
@@ -487,9 +482,7 @@ const IdTrackingPage = () => {
                                         <div className="id-tracking-details__order-info__container--expected-due">
                                             <p>{t('orderDetails.plannedEndingDate')}</p>
                                             <p>
-                                                {dayjs(order.plannedEndingDate).format(
-                                                    'DD.MM.YYYY'
-                                                )}
+                                                {formatDate(order.plannedEndingDate)}
                                             </p>
                                         </div>
                                     </>

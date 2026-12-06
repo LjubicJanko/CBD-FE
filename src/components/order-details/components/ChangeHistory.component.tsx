@@ -6,13 +6,13 @@ import {
   TableRow,
 } from '@mui/material';
 import classNames from 'classnames';
-import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { OrderExecutionStatusEnum, OrderStatusEnum, OrderStatusHistory } from '../../../types/Order';
 import * as Styled from './ChangeHistory.styles';
 import PrintFilesLink from '../../print-files-link/PrintFilesLink.component';
 import { isSafeHttpsHref } from '../../../util/util';
 import { ShippedInfoTooltip } from './shipped-tooltip/ShippedTooltip.component';
+import { formatDateTime } from '../../../util/date';
 
 export type ChangeHistoryProps = {
   orderId: number;
@@ -142,7 +142,7 @@ const ChangeHistoryComponent = ({ orderId, statusHistory }: ChangeHistoryProps) 
                     )}
                 </TableCell>
                 <TableCell data-label={t('timestamp')} className="change-history__cell change-history__cell--timestamp">
-                  <p>{dayjs(row.creationTime).format('DD.MM.YYYY HH:mm')}</p>
+                  <p>{formatDateTime(row.creationTime)}</p>
                   {row.status === OrderStatusEnum.SHIPPED && (
                     <ShippedInfoTooltip row={row} orderId={orderId} />
                   )}

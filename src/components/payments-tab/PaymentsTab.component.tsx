@@ -11,7 +11,6 @@ import {
     Tooltip,
 } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import dayjs from 'dayjs';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -26,6 +25,7 @@ import ReportFilterChip from '../report-table/ReportFilterChip.component';
 import ReportSortSelect from '../report-table/ReportSortSelect.component';
 import { DEFAULT_PER_PAGE } from '../report-table/reportPagination.constants';
 import * as TableStyled from '../report-table/ReportTable.styles';
+import { formatDate } from '../../util/date';
 
 export type PaymentsTabProps = {
     from: string | undefined;
@@ -268,9 +268,7 @@ const PaymentsTab = ({ from, to, isRangeValid }: PaymentsTabProps) => {
                                                     'transaction-date'
                                                 )}
                                             >
-                                                {dayjs(
-                                                    payment.paymentDate
-                                                ).format('DD.MM.YYYY')}
+                                                {formatDate(payment.paymentDate)}
                                             </TableCell>
                                             <TableCell
                                                 className="report-table__cell report-table__cell--order"

@@ -8,7 +8,6 @@ import {
     TableHead,
     TableRow,
 } from '@mui/material';
-import dayjs from 'dayjs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -22,6 +21,7 @@ import ReportFilterChip from '../report-table/ReportFilterChip.component';
 import ReportSortSelect from '../report-table/ReportSortSelect.component';
 import { DEFAULT_PER_PAGE } from '../report-table/reportPagination.constants';
 import * as TableStyled from '../report-table/ReportTable.styles';
+import { formatDate } from '../../util/date';
 
 export type UnpaidOrdersTabProps = {
     from: string | undefined;
@@ -215,11 +215,7 @@ const UnpaidOrdersTab = ({ from, to, isRangeValid }: UnpaidOrdersTabProps) => {
                                                 className="report-table__cell report-table__cell--date"
                                                 data-label={t('last-payment')}
                                             >
-                                                {row.lastPaymentDate
-                                                    ? dayjs(
-                                                          row.lastPaymentDate
-                                                      ).format('DD.MM.YYYY')
-                                                    : '-'}
+                                                {formatDate(row.lastPaymentDate, '-')}
                                             </TableCell>
                                             <TableCell
                                                 className="report-table__cell report-table__cell--amount"

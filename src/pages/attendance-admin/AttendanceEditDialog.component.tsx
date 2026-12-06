@@ -21,6 +21,7 @@ import { WorkLocation } from '../../types/WorkLocation';
 import SnackbarContext from '../../store/SnackbarProvider/Snackbar.context';
 import { textInputSX } from '../../util/util';
 import { DialogBody } from './AttendanceAdmin.styles';
+import { DATE_TIME_FORMAT } from '../../util/date';
 
 export type UserOption = {
   id: number;
@@ -187,7 +188,7 @@ const AttendanceEditDialog: React.FC<AttendanceEditDialogProps> = ({
             setCheckInAt(val);
             setRangeError(false);
           }}
-          format="DD.MM.YYYY HH:mm"
+          format={DATE_TIME_FORMAT}
           ampm={false}
           disableFuture
           slotProps={{
@@ -201,7 +202,7 @@ const AttendanceEditDialog: React.FC<AttendanceEditDialogProps> = ({
             setCheckOutAt(val);
             setRangeError(false);
           }}
-          format="DD.MM.YYYY HH:mm"
+          format={DATE_TIME_FORMAT}
           ampm={false}
           disableFuture
           minDateTime={checkInAt ?? undefined}
