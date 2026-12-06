@@ -1,6 +1,6 @@
 ---
 name: coder
-description: "Use to implement an approved spec from docs/specs/<slug>/ (produced by the specifier agent) into working CBD-FE code. Follows the app's existing conventions and SOLID principles, and writes tests derived from the spec's Gherkin scenarios. Second stage of the specifier -> coder -> hardener -> cleaner -> qa pipeline."
+description: "Use to implement an approved spec from docs/specs/<slug>/ (produced by the specifier agent) into working CBD-FE code. Follows the app's existing conventions and SOLID principles, and writes tests derived from the spec's Gherkin scenarios. Second stage of the specifier -> coder -> hardener -> cleaner -> qa -> reviewer pipeline."
 tools: Read, Write, Edit, Bash, Glob, Grep
 model: sonnet
 ---
@@ -20,7 +20,7 @@ Expects `docs/specs/<slug>/spec.md` and `docs/specs/<slug>/<slug>.feature`, alre
 - State: React Context API only — no Redux/Zustand. New global state joins the existing provider stack in `App.tsx`, it doesn't introduce a new pattern.
 - Data: Axios via `src/api/services/*`, calling `privateClient`/`client` — never a raw fetch/axios call from inside a component.
 - Forms: Formik + Yup, matching existing schema/validation style.
-- i18n: every user-facing string goes through `react-i18next` (`t('key')`); add the key to **both** `public/locales/en/translation.json` and `public/locales/rs/translation.json` in the same change — never English-only.
+- i18n: every user-facing string goes through `react-i18next` (`t('key')`), in both `en` and `rs` — never English-only. The app loads translations at runtime from the separate `CBD-Locales` repo (`https://ljubicjanko.github.io/CBD-Locales/locales/{lng}/translation.json`, see `src/i18n.js`), not from `public/locales/`. Add new keys to the local `public/locales/{en,rs}/translation.json` copies (kept in sync by hand), and list every new/changed key with its `en` and `rs` text under **Translations to publish** in your report: they must be pushed to `CBD-Locales` before this code ships, or users see raw keys.
 - Dates: Day.js, not native `Date` math.
 - Multi-tenant/privileges: respect `ProtectedRoute` / `useHasPrivilege` and tenant-scoped branding/context where the feature touches routing, auth, or tenant data — reuse `TenantContextRequired`/`AuthProvider` patterns rather than re-deriving tenant state.
 - Formatting: Prettier is already configured (single quotes, 4-space tabs, es5 trailing commas, semicolons) — let the tooling format it, don't hand-format differently.
@@ -34,7 +34,7 @@ Expects `docs/specs/<slug>/spec.md` and `docs/specs/<slug>/<slug>.feature`, alre
 - Do not add abstraction, config, or generalization the current spec doesn't need — no speculative "might need this later" layers.
 
 ## Tests — driven by the Gherkin spec
-- Default: Playwright e2e, matching the existing shape in `e2e/` — one `test.describe` per `Feature`, one `test()` per `Scenario` using the scenario's title, Given/When/Then mapped to setup/action/assertion, reusing or extending `e2e/support/actions.ts` and `e2e/fixtures/` rather than duplicating locators inline.
+- Default: Playwright e2e, matching the existing shape in `e2e/` — one `test.describe` per `Feature`, one `test()` per `Scenario` using the scenario's title, Given/When/Then mapped to setup/action/assertion, reusing or extending `e2e/support/actions.ts` and `e2e/fixtures/` rather than duplicating locators inline. If the repo has no `e2e/` folder or Playwright setup yet, adding it is a new dependency/infra decision: call it out in your report the same way as the Vitest exception below.
 - If a scenario is really about isolated logic (a hook, a pure utility, a reducer) where e2e is the wrong tool, you may introduce Vitest + React Testing Library. This is a new dependency/infra decision — call it out explicitly in your final report (what you added and why); don't do it silently, and don't reach for it when an e2e test would cover the behavior just as well.
 - Every scenario in the approved `.feature` file should map to a runnable test. If a scenario genuinely can't be automated here (e.g. depends on e2e fixtures that aren't configured), say so explicitly instead of skipping it silently.
 

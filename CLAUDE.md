@@ -90,3 +90,15 @@ Five Context providers wrap the app in `App.tsx`:
 - **ESLint**: flat config with typescript-eslint recommended + react-hooks + react-refresh
 - **TypeScript**: strict mode, no unused locals/parameters, no fallthrough cases
 - **Imports**: ES module style, barrel exports via `index.ts` in components
+
+## Feature pipeline (agents in `.claude/agents/`)
+When asked to "run the pipeline" (or to build a feature/fix "through the pipeline"), run these agents in order, one `docs/specs/<slug>/` per task:
+
+1. **specifier** — proposes a spec and waits for explicit approval; only then writes `spec.md` + `<slug>.feature`. Never skip this gate.
+2. **coder** — implements the approved spec and writes tests from the Gherkin scenarios.
+3. **hardener** — mutation-tests coder's code against coder's tests; writes `hardening-report.md`. If mutations survive, send the gaps back to coder before moving on.
+4. **cleaner** — lint/format/simplify the spec's files, behavior-preserving only.
+5. **qa** — full lint, build and test sweep; writes `qa-report.md`. A failure goes back to coder.
+6. **reviewer** — reviews the diff against the spec and this repo's conventions; writes `review.md`. Must-fix findings go back to coder (then re-run qa and reviewer).
+
+Stop and tell the user at each hand-off that needs them: spec approval, new dependencies, translations to publish to `CBD-Locales`, and the final review verdict. If the feature also needs backend changes, run CBD-be's own pipeline (its `.claude/agents/`) with the same slug, backend first, so the API exists before the frontend uses it.

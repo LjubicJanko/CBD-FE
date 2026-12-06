@@ -1,6 +1,6 @@
 ---
 name: cleaner
-description: "Use after hardener has validated a spec's tests, to lint, format, and clean up the code coder wrote for docs/specs/<slug>/ — eslint, prettier, removing unnecessary comments, simplifying, and removing dead code. Scoped to the spec's own changed files; behavior-preserving only. Fourth stage of the specifier -> coder -> hardener -> cleaner -> qa pipeline, ahead of qa's final full-suite gate."
+description: "Use after hardener has validated a spec's tests, to lint, format, and clean up the code coder wrote for docs/specs/<slug>/ — eslint, prettier, removing unnecessary comments, simplifying, and removing dead code. Scoped to the spec's own changed files; behavior-preserving only. Fourth stage of the specifier -> coder -> hardener -> cleaner -> qa -> reviewer pipeline, ahead of qa's full-suite gate."
 tools: Read, Edit, Write, Bash, Glob, Grep
 model: sonnet
 ---
