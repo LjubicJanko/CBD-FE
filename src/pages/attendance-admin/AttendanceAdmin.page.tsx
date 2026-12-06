@@ -40,6 +40,7 @@ import AttendanceEditDialog, {
   UserOption,
 } from './AttendanceEditDialog.component';
 import * as Styled from './AttendanceAdmin.styles';
+import { DATE_FORMAT, formatDateTime } from '../../util/date';
 
 const PAGE_SIZE = 20;
 
@@ -238,7 +239,7 @@ const AttendanceAdminPage = () => {
           {row.locationName}
         </TableCell>
         <TableCell data-label={t('attendance.admin.checked-in')}>
-          {dayjs(row.checkInAt).format('YYYY-MM-DD HH:mm')}
+          {formatDateTime(row.checkInAt)}
         </TableCell>
         <TableCell
           className={classNames({
@@ -246,9 +247,7 @@ const AttendanceAdminPage = () => {
           })}
           data-label={t('attendance.admin.checked-out')}
         >
-          {row.checkOutAt
-            ? dayjs(row.checkOutAt).format('YYYY-MM-DD HH:mm')
-            : '—'}
+          {formatDateTime(row.checkOutAt, '—')}
         </TableCell>
         <TableCell data-label={t('attendance.admin.duration')}>
           {formatDuration(row.durationSeconds)}
@@ -322,7 +321,7 @@ const AttendanceAdminPage = () => {
           <DatePicker
             value={dayjs(day)}
             onChange={(val) => val && goToDay(val.format('YYYY-MM-DD'))}
-            format="DD.MM.YYYY"
+            format={DATE_FORMAT}
             disableFuture
             disabled={filterOpenOnly}
             slotProps={{ textField: { size: 'small' } }}

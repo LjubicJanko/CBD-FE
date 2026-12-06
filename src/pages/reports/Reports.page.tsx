@@ -21,6 +21,7 @@ import {
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { DATE_FORMAT } from '../../util/date';
 
 const formatDuration = (hours: number): string => {
     if (hours < 1) {
@@ -213,7 +214,7 @@ const ReportsPage = () => {
                                     to: to.format('YYYY-MM-DD'),
                                 });
                             }}
-                            format="DD.MM.YYYY"
+                            format={DATE_FORMAT}
                             slotProps={{
                                 textField: { size: 'small' },
                             }}
@@ -229,7 +230,7 @@ const ReportsPage = () => {
                                     to: val.format('YYYY-MM-DD'),
                                 });
                             }}
-                            format="DD.MM.YYYY"
+                            format={DATE_FORMAT}
                             slotProps={{
                                 textField: { size: 'small' },
                             }}

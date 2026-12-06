@@ -17,6 +17,7 @@ import { useCanEditPrintFiles } from '../../../../hooks/useCanEditPrintFiles';
 import { isSafeHttpsHref } from '../../../../util/util';
 import PrintFilesLink from '../../../print-files-link/PrintFilesLink.component';
 import PrintFilesEdit from '../print-files-edit/PrintFilesEdit.component';
+import { formatDate } from '../../../../util/date';
 
 export type OrderInfoOverviewProps = {
     selectedOrder?: Order;
@@ -99,7 +100,7 @@ const OrderInfoOverview = ({ selectedOrder }: OrderInfoOverviewProps) => {
                 },
                 {
                     label: t('expected'),
-                    value: selectedOrder?.plannedEndingDate?.toString(),
+                    value: formatDate(selectedOrder?.plannedEndingDate),
                 },
                 {
                     label: t('priority'),

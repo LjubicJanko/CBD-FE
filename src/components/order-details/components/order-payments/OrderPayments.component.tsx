@@ -27,6 +27,7 @@ import { Payment } from '../../../../types/Payment';
 import AddPaymentModal from '../../../modals/add-payment/AddPaymentModal.component';
 import ConfirmModal from '../../../modals/confirm-modal/ConfirmModal.component';
 import * as Styled from './OrderPayments.styles';
+import { formatDate } from '../../../../util/date';
 
 export type OrderPaymentsProps = {
   orderId: number;
@@ -176,7 +177,7 @@ const OrderPayments = ({
                       : t('method-unspecified')}
                   </TableCell>
                   <TableCell data-label={t('transaction-date')} className="order-payments__cell order-payments__cell--date">
-                    {dayjs(payment.paymentDate).format('DD.MM.YYYY')}
+                    {formatDate(payment.paymentDate)}
                   </TableCell>
                   <TableCell data-label={t('note')} className="order-payments__cell order-payments__cell--note">
                     {payment.note || '-'}

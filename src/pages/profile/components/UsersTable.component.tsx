@@ -10,8 +10,8 @@ import {
 import NoContent from '../../../components/no-content/NoContent.component';
 import { useTranslation } from 'react-i18next';
 import { User } from '../../../types/Auth';
-import dayjs from 'dayjs';
 import theme from '../../../styles/theme';
+import { formatDate } from '../../../util/date';
 
 export type UsersTableProps = {
   users: User[];
@@ -68,9 +68,7 @@ const UsersTable = ({ users }: UsersTableProps) => {
               <TableCell>{user.username}</TableCell>
               <TableCell>{user.roles?.[0]?.name}</TableCell>
               <TableCell>
-                {user.createdAt && dayjs(user.createdAt).isValid()
-                  ? dayjs(user.createdAt).format('DD.MM.YYYY')
-                  : '-'}
+                {formatDate(user.createdAt, '-')}
               </TableCell>
             </TableRow>
           ))}
