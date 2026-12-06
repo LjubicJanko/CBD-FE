@@ -1,6 +1,15 @@
 import { useCallback, useContext, useMemo, useState } from 'react';
 import * as Styled from './DashboardHeader.styles';
-import { Tooltip, Button, Pagination } from '@mui/material';
+import {
+  Tooltip,
+  Button,
+  IconButton,
+  MenuItem,
+  Pagination,
+  Select,
+  SelectChangeEvent,
+} from '@mui/material';
+import CloseIcon from '@mui/icons-material/Close';
 import OrderSearchComponent from '../order-search/OrderSearch.component';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import AddIcon from '@mui/icons-material/Add';
@@ -12,7 +21,7 @@ import { privileges } from '../../util/util';
 import FiltersModal from '../modals/filters/FiltersModal.component';
 import useQueryParams from '../../hooks/useQueryParams';
 import { orderPriorityArray, orderStatusArray } from '../../types/Order';
-import { Q_PARAM } from '../../util/constants';
+import { ORDERS_PER_PAGE_OPTIONS, Q_PARAM } from '../../util/constants';
 import useResponsiveWidth from '../../hooks/useResponsiveWidth';
 import { xxsMax } from '../../util/breakpoints';
 
@@ -21,14 +30,21 @@ const DashboardHeader = () => {
 
   const navigate = useNavigate();
 
-  const { totalElements, page, total, setPage, setSelectedOrderId } =
-    useContext(OrdersContext);
+  const {
+    totalElements,
+    page,
+    perPage,
+    total,
+    setPage,
+    setPerPage,
+    setSelectedOrderId,
+  } = useContext(OrdersContext);
 
   const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false);
 
   const canAddOrder = useHasPrivilege(privileges.ORDER_CREATE);
 
-  const { params } = useQueryParams();
+  const { params, removeQParam } = useQueryParams();
 
   const width = useResponsiveWidth();
 
@@ -54,6 +70,27 @@ const DashboardHeader = () => {
         return 'active-orders';
     }
   }, [params]);
+
+  // The paused filter only applies to the Active view.
+  const isPausedExcluded = useMemo(
+    () =>
+      Q_PARAM.EXCLUDE_PAUSED in params &&
+      executionStatusLabelKey === 'active-orders',
+    [executionStatusLabelKey, params]
+  );
+
+  const includePaused = useCallback(
+    () => removeQParam(Q_PARAM.EXCLUDE_PAUSED),
+    [removeQParam]
+  );
+
+  const handleChangePerPage = useCallback(
+    (event: SelectChangeEvent<number>) => {
+      setPerPage(Number(event.target.value));
+      setSelectedOrderId(-1);
+    },
+    [setPerPage, setSelectedOrderId]
+  );
 
   const toggleFiltersModal = useCallback(
     () => setIsFiltersModalOpen((old) => !old),
@@ -102,11 +139,38 @@ const DashboardHeader = () => {
       </div>
       <div className="dashboard-header__pagination">
         <Pagination count={total} page={page + 1} onChange={handleChangePage} />
+        <div className="dashboard-header__pagination__per-page">
+          <label id="orders-per-page-label">{t('orders-per-page')}</label>
+          <Select
+            labelId="orders-per-page-label"
+            size="small"
+            value={perPage}
+            onChange={handleChangePerPage}
+          >
+            {ORDERS_PER_PAGE_OPTIONS.map((option) => (
+              <MenuItem key={option} value={option}>
+                {option}
+              </MenuItem>
+            ))}
+          </Select>
+        </div>
       </div>
       <div className="dashboard-header__active-filters">
         <div className="dashboard-header__active-filters--chip">
           {t(executionStatusLabelKey)}
         </div>
+        {isPausedExcluded && (
+          <div className="dashboard-header__active-filters--chip dashboard-header__active-filters--removable">
+            {t('paused-excluded')}
+            <IconButton
+              size="small"
+              aria-label={t('include-paused-orders')}
+              onClick={includePaused}
+            >
+              <CloseIcon fontSize="inherit" />
+            </IconButton>
+          </div>
+        )}
         {activeFilters.map((activeFilter, index) => (
           <div
             className="dashboard-header__active-filters--chip"

@@ -117,10 +117,30 @@ export const Container = styled.div`
     &__pagination {
       grid-area: pagination;
 
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+
       ${mobile(css`
-        display: flex;
         justify-content: center;
       `)}
+
+      &__per-page {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: ${theme.PRIMARY_2};
+
+        .MuiSelect-select,
+        .MuiSelect-icon {
+          color: ${theme.PRIMARY_2};
+        }
+
+        .MuiOutlinedInput-notchedOutline {
+          border-color: ${theme.PRIMARY_2};
+        }
+      }
 
       button {
         color: ${theme.PRIMARY_2};
@@ -153,6 +173,18 @@ export const Container = styled.div`
         padding: 8px 12px;
         white-space: nowrap;
         text-transform: lowercase;
+      }
+
+      &--removable {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding-right: 4px;
+
+        button {
+          color: ${theme.PRIMARY_2};
+          padding: 2px;
+        }
       }
     }
   }

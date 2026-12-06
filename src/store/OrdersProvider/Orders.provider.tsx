@@ -18,7 +18,12 @@ import {
 } from '../../types/Order';
 import OrdersContext, { SelectedOrderError } from './Orders.context';
 import axios from 'axios';
-import { Q_PARAM } from '../../util/constants';
+import {
+  DEFAULT_ORDERS_PER_PAGE,
+  ORDERS_PER_PAGE_OPTIONS,
+  Q_PARAM,
+} from '../../util/constants';
+import localStorageService from '../../services/localStorage.service';
 import {
   SortCriteriaType,
   SortType,
@@ -29,6 +34,7 @@ const FILTER_QUERY_KEYS: string[] = [
   ...orderStatusArray,
   ...orderPriorityArray,
   Q_PARAM.EXECUTION_STATUS,
+  Q_PARAM.EXCLUDE_PAUSED,
   Q_PARAM.SEARCH_TERM,
   Q_PARAM.SORT_CRITERIA,
   Q_PARAM.SORT,
@@ -73,6 +79,29 @@ const mergeOrderResponse = (
   };
 };
 
+// A stored page size that is missing, garbage or not one of the options falls
+// back to the default (the BE also rejects perPage outside 1..100).
+const getStoredPerPage = () => {
+  const stored = Number(localStorageService.ordersPerPage);
+  return ORDERS_PER_PAGE_OPTIONS.includes(stored)
+    ? stored
+    : DEFAULT_ORDERS_PER_PAGE;
+};
+
+const getExecutionStatuses = (params: Record<string, string>) => {
+  switch (params[Q_PARAM.EXECUTION_STATUS]) {
+    case 'ALL':
+      return ['ACTIVE', 'PAUSED', 'ARCHIVED', 'CANCELED'];
+    case 'ARCHIVED':
+      return ['ARCHIVED', 'CANCELED'];
+    default:
+      // Active view: paused orders are included unless explicitly excluded.
+      return Q_PARAM.EXCLUDE_PAUSED in params
+        ? ['ACTIVE']
+        : ['ACTIVE', 'PAUSED'];
+  }
+};
+
 const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
   const { children } = props;
   const { params: queryParams, setQParam } = useQueryParams();
@@ -107,7 +136,7 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
   const lastPageValueRef = useRef<number>(page);
   const [total, setTotal] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
-  const [perPage, setPerPage] = useState(5);
+  const [perPage, setPerPageState] = useState(getStoredPerPage);
 
   // Guards against late responses overwriting newer state.
   const selectedOrderIdRef = useRef<number>(-1);
@@ -226,25 +255,17 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
         orderPriorityArray.includes(key)
       );
 
-      const executionStatuses = params[Q_PARAM.EXECUTION_STATUS];
-
       const response = await orderService.fetchPaginated({
         statuses,
         priorities,
         searchTerm: params[Q_PARAM.SEARCH_TERM],
         sortCriteria: params[Q_PARAM.SORT_CRITERIA] as SortCriteriaType,
         sort: params[Q_PARAM.SORT] as SortType,
-        executionStatuses:
-          executionStatuses === 'ALL'
-            ? ['ACTIVE', 'PAUSED', 'ARCHIVED', 'CANCELED']
-            : executionStatuses === 'ARCHIVED'
-              ? ['ARCHIVED', 'CANCELED']
-              : [],
+        executionStatuses: getExecutionStatuses(params),
         page: isPageUnchanged ? 0 : page,
         perPage,
       });
       setPage(response.page);
-      setPerPage(response.perPage);
       setTotal(response.total);
       setTotalElements(response.totalElements);
       setOrders(response.data);
@@ -256,6 +277,13 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
       setIsLoading(false);
     }
   }, [page, params, perPage]);
+
+  // Changing the page size refetches from the first page (see fetchOrders).
+  const setPerPage = useCallback((value: number) => {
+    if (!ORDERS_PER_PAGE_OPTIONS.includes(value)) return;
+    localStorageService.ordersPerPage = String(value);
+    setPerPageState(value);
+  }, []);
 
   // After a status change the order may have left the current filter. Refetch,
   // and if the archive view is now empty, fall back to the active view.
@@ -318,6 +346,7 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
     () => ({
       orders,
       page,
+      perPage,
       total,
       totalElements,
       isLoading,
@@ -330,12 +359,14 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
       fetchSelectedOrderPayments,
       setSelectedOrder,
       setPage,
+      setPerPage,
       setSelectedOrderId,
       updatePaymentInOverview,
     }),
     [
       orders,
       page,
+      perPage,
       total,
       totalElements,
       isLoading,
@@ -346,6 +377,7 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
       fetchOrders,
       refreshOrdersAfterStatusChange,
       fetchSelectedOrderPayments,
+      setPerPage,
       updatePaymentInOverview,
     ]
   );

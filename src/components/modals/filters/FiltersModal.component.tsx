@@ -1,5 +1,6 @@
 import {
   Button,
+  Checkbox,
   Chip,
   Divider,
   FormControlLabel,
@@ -43,8 +44,13 @@ export type ExecutionStatusType = 'ACTIVE' | 'ARCHIVED' | 'ALL';
 const FiltersModal = ({ isOpen, onClose }: FiltersModalProps) => {
   const { t } = useTranslation();
   const { setSelectedOrderId } = useContext(OrdersContext);
-  const { params, setMultipleQParams, setQParam, removeMultipleQParams } =
-    useQueryParams();
+  const {
+    params,
+    setMultipleQParams,
+    setQParam,
+    removeQParam,
+    removeMultipleQParams,
+  } = useQueryParams();
   const [sortByCriteria, setSortByCriteria] = useState(
     (params[Q_PARAM.SORT_CRITERIA] as SortCriteriaType) ?? 'expected-date'
   );
@@ -53,6 +59,11 @@ const FiltersModal = ({ isOpen, onClose }: FiltersModalProps) => {
   );
   const [executionStatus, setExecutionStatus] = useState<ExecutionStatusType>(
     (params[Q_PARAM.EXECUTION_STATUS] as ExecutionStatusType) ?? 'ACTIVE'
+  );
+  // Only the unchecked state lives in the URL, so links without the param
+  // keep showing paused orders.
+  const [includePaused, setIncludePaused] = useState(
+    !(Q_PARAM.EXCLUDE_PAUSED in params)
   );
 
   const initialVariants: ButtonVariants = useMemo(
@@ -218,6 +229,7 @@ const FiltersModal = ({ isOpen, onClose }: FiltersModalProps) => {
     setSortByCriteria('expected-date');
     setSort('desc');
     setExecutionStatus('ACTIVE');
+    setIncludePaused(true);
   }, []);
 
   const updateQParams = useCallback(() => {
@@ -238,12 +250,19 @@ const FiltersModal = ({ isOpen, onClose }: FiltersModalProps) => {
     setQParam(Q_PARAM.SORT_CRITERIA, sortByCriteria);
     setQParam(Q_PARAM.SORT, sort);
     setQParam(Q_PARAM.EXECUTION_STATUS, executionStatus);
+    if (executionStatus === 'ACTIVE' && !includePaused) {
+      setQParam(Q_PARAM.EXCLUDE_PAUSED, 'true');
+    } else {
+      removeQParam(Q_PARAM.EXCLUDE_PAUSED);
+    }
 
     onClose();
   }, [
     executionStatus,
+    includePaused,
     onClose,
     removeMultipleQParams,
+    removeQParam,
     selectedPriorities,
     selectedStatuses,
     setMultipleQParams,
@@ -359,6 +378,18 @@ const FiltersModal = ({ isOpen, onClose }: FiltersModalProps) => {
           label={t('all-orders')}
         />
       </RadioGroup>
+      {executionStatus === 'ACTIVE' && (
+        <FormControlLabel
+          className="include-paused"
+          control={
+            <Checkbox
+              checked={includePaused}
+              onChange={(event) => setIncludePaused(event.target.checked)}
+            />
+          }
+          label={t('include-paused-orders')}
+        />
+      )}
       <Divider />
       <div className="actions">
         <Button

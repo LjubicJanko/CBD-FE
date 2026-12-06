@@ -18,3 +18,8 @@ export const formatDate = (value: DateInput, fallback = '') =>
 
 export const formatDateTime = (value: DateInput, fallback = '') =>
     format(value, DATE_TIME_FORMAT, fallback);
+
+export const API_DATE_FORMAT = 'YYYY-MM-DD';
+
+/** Default expected completion date: two weeks from now, evaluated per call. */
+export const defaultPlannedEndingDate = () => dayjs().add(2, 'week');

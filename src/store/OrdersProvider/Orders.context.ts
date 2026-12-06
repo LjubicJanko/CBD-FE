@@ -1,6 +1,7 @@
 import { createContext, Dispatch, SetStateAction } from 'react';
 import { Order, OrderMutationResponse, OrderOverview } from '../../types/Order';
 import { UpdatePaymentsResponse } from '../../types/Payment';
+import { DEFAULT_ORDERS_PER_PAGE } from '../../util/constants';
 
 export type SelectedOrderError = {
   orderId: number;
@@ -10,6 +11,7 @@ export type SelectedOrderError = {
 interface OrdersContext {
   orders: OrderOverview[];
   page: number;
+  perPage: number;
   total: number;
   totalElements: number;
   isLoading: boolean;
@@ -21,6 +23,8 @@ interface OrdersContext {
   refreshOrdersAfterStatusChange: () => Promise<void>;
   fetchSelectedOrderPayments: (orderId: number) => Promise<void>;
   setPage: React.Dispatch<React.SetStateAction<number>>;
+  /** Accepts only ORDERS_PER_PAGE_OPTIONS; persisted in localStorage. */
+  setPerPage: (perPage: number) => void;
   setSelectedOrder: Dispatch<SetStateAction<Order | null>>;
   setSelectedOrderId: React.Dispatch<React.SetStateAction<number>>;
   updatePaymentInOverview: (
@@ -32,6 +36,7 @@ interface OrdersContext {
 export default createContext<OrdersContext>({
   orders: [],
   page: 0,
+  perPage: DEFAULT_ORDERS_PER_PAGE,
   total: 0,
   totalElements: 0,
   isLoading: false,
@@ -43,6 +48,7 @@ export default createContext<OrdersContext>({
   refreshOrdersAfterStatusChange: () => new Promise(() => {}),
   fetchSelectedOrderPayments: () => new Promise(() => {}),
   setPage: () => {},
+  setPerPage: () => {},
   setSelectedOrder: () => {},
   setSelectedOrderId: () => {},
   updatePaymentInOverview: () => {},

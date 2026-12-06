@@ -178,4 +178,12 @@ export default {
             localStorage.getItem(`bannerDismissed_${page}`) || 'false'
         );
     },
+
+    // Per browser, not per tenant or user, so it survives logout.
+    get ordersPerPage(): string | null {
+        return localStorage.getItem('ordersPerPage');
+    },
+    set ordersPerPage(value: string) {
+        localStorage.setItem('ordersPerPage', value);
+    },
 };

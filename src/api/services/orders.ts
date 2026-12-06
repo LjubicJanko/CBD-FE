@@ -171,15 +171,21 @@ const createOrder = async (data: CreateOrder) =>
 const updateOrder = async (order: Order) =>
   privateClient.put(`/orders/${order.id}`, order).then((res) => res.data);
 
+/**
+ * `plannedEndingDate` (YYYY-MM-DD) is required when reactivating a paused
+ * order and must be left out for every other transition.
+ */
 const changeExecutionStatus = async (
   id: number,
   executionStatus: OrderExecutionStatus,
-  note: string
+  note: string,
+  plannedEndingDate?: string
 ) => {
   return privateClient
     .put(`/orders/changeExecutionStatus/${id}`, {
       executionStatus,
       note,
+      ...(plannedEndingDate && { plannedEndingDate }),
     })
     .then((res) => res.data);
 };

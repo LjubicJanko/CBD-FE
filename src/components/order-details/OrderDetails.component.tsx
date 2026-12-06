@@ -43,6 +43,7 @@ import { extensionStatuses, statuses } from '../../util/util';
 import ConfirmModal, {
   ConfirmModalProps,
 } from '../modals/confirm-modal/ConfirmModal.component';
+import ReactivateModal from '../modals/reactivate-modal/ReactivateModal.component';
 import StatusChangeModal from '../modals/status-change/StatusChangeModal.component';
 import * as Styled from './OrderDetails.styles';
 import ChangeHistoryComponent from './components/ChangeHistory.component';
@@ -112,6 +113,11 @@ const OrderDetailsComponent = () => {
 
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
   const [isCombineModalOpen, setIsCombineModalOpen] = useState(false);
+  // A new expected date is needed when reactivating a paused order, or when
+  // restoring an order whose date was cleared (it was paused before).
+  const [reactivateModalText, setReactivateModalText] = useState<
+    string | null
+  >(null);
   const [confirmModalProps, setConfirmModalProps] =
     useState(EMPTY_CONFIRM_MODAL);
 
@@ -242,14 +248,19 @@ const OrderDetailsComponent = () => {
   );
 
   const changeOrderStatus = useCallback(
-    async (status: OrderExecutionStatusEnum, note: string) => {
+    async (
+      status: OrderExecutionStatusEnum,
+      note: string,
+      plannedEndingDate?: string
+    ) => {
       if (!selectedOrder || !selectedOrder?.id) return;
       let succeeded = false;
       try {
         const orderResponse = await orderService.changeExecutionStatus(
           selectedOrder.id,
           status,
-          note
+          note,
+          plannedEndingDate
         );
         showSnackbar(t('status-changed'), 'success');
         applyOrderResponse(orderResponse);
@@ -270,6 +281,7 @@ const OrderDetailsComponent = () => {
         );
       }
       resetConfirmModal();
+      setReactivateModalText(null);
       // The order may have left the current filter, so re-sync the list.
       if (succeeded) await refreshOrdersAfterStatusChange();
     },
@@ -322,13 +334,7 @@ const OrderDetailsComponent = () => {
         show: privileges.canPauseOrder && isPaused,
         label: t('reactivate'),
         icon: <ReplayIcon />,
-        onClick: () =>
-          openConfirmModal(
-            t('reactivate-confirm'),
-            (note: string) =>
-              changeOrderStatus(OrderExecutionStatusEnum.ACTIVE, note),
-            { hideNote: true }
-          ),
+        onClick: () => setReactivateModalText(t('reactivate-confirm')),
       },
       {
         show:
@@ -367,12 +373,14 @@ const OrderDetailsComponent = () => {
         label: t('restore'),
         icon: <UnarchiveOutlinedIcon />,
         onClick: () =>
-          openConfirmModal(
-            t('restore-confirm'),
-            (note: string) =>
-              changeOrderStatus(OrderExecutionStatusEnum.ACTIVE, note),
-            { optionalNote: true }
-          ),
+          selectedOrder?.plannedEndingDate
+            ? openConfirmModal(
+                t('restore-confirm'),
+                (note: string) =>
+                  changeOrderStatus(OrderExecutionStatusEnum.ACTIVE, note),
+                { optionalNote: true }
+              )
+            : setReactivateModalText(t('restore-confirm')),
       },
       {
         show:
@@ -395,6 +403,7 @@ const OrderDetailsComponent = () => {
       privileges.canPauseOrder,
       selectedOrder?.executionStatus,
       selectedOrder?.extension,
+      selectedOrder?.plannedEndingDate,
       t,
     ]
   );
@@ -594,6 +603,19 @@ const OrderDetailsComponent = () => {
         />
       )}
       <ConfirmModal {...confirmModalProps} />
+      {reactivateModalText !== null && (
+        <ReactivateModal
+          text={reactivateModalText}
+          onConfirm={(plannedEndingDate) =>
+            changeOrderStatus(
+              OrderExecutionStatusEnum.ACTIVE,
+              '',
+              plannedEndingDate
+            )
+          }
+          onCancel={() => setReactivateModalText(null)}
+        />
+      )}
       {isCombineModalOpen && selectedOrder && (
         <CombineExtensionsModal
           isOpen={isCombineModalOpen}
