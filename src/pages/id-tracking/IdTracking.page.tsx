@@ -482,7 +482,10 @@ const IdTrackingPage = () => {
                                         <div className="id-tracking-details__order-info__container--expected-due">
                                             <p>{t('orderDetails.plannedEndingDate')}</p>
                                             <p>
-                                                {formatDate(order.plannedEndingDate)}
+                                                {formatDate(
+                                                    order.plannedEndingDate,
+                                                    t('not-set')
+                                                )}
                                             </p>
                                         </div>
                                     </>

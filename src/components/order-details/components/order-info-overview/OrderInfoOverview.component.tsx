@@ -100,7 +100,10 @@ const OrderInfoOverview = ({ selectedOrder }: OrderInfoOverviewProps) => {
                 },
                 {
                     label: t('expected'),
-                    value: formatDate(selectedOrder?.plannedEndingDate),
+                    value: formatDate(
+                        selectedOrder?.plannedEndingDate,
+                        t('not-set')
+                    ),
                 },
                 {
                     label: t('priority'),

@@ -94,7 +94,8 @@ export type OrderOverview = {
   status: OrderStatus;
   priority: OrderPriority;
   executionStatus: OrderExecutionStatus;
-  plannedEndingDate: string;
+  /** Null while the order is paused (pausing clears it). */
+  plannedEndingDate: string | null;
   dateWhenMovedToDone?: string;
   amountLeftToPay?: number;
   postalCode?: string;
@@ -125,7 +126,8 @@ export type Order = {
   legalEntity: boolean;
   postalService: string;
   postalCode: string;
-  plannedEndingDate: string;
+  /** Null while the order is paused (pausing clears it). */
+  plannedEndingDate: string | null;
   amountPaid: number;
   amountLeftToPay: number;
   payments?: Payment[] | null;
@@ -152,7 +154,8 @@ export type OrderTracking = {
   statusHistory: OrderStatusHistory[];
   postalService: string;
   postalCode: string;
-  plannedEndingDate: string;
+  /** Null while the order is paused (pausing clears it). */
+  plannedEndingDate: string | null;
   lastUpdatedDate: string;
   legalEntity: boolean;
   amountLeftToPay: number;

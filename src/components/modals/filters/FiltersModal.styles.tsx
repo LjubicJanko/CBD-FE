@@ -113,6 +113,14 @@ export const FiltersModalContainer = styled(CbdModal)`
     color: ${theme.SECONDARY_1};
   }
 
+  .include-paused {
+    .MuiFormControlLabel-label,
+    .MuiCheckbox-root,
+    .Mui-checked {
+      color: ${theme.SECONDARY_1};
+    }
+  }
+
   .actions {
     width: 100%;
     display: flex;

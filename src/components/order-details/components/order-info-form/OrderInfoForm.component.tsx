@@ -198,7 +198,7 @@ const OrderInfoForm = () => {
         )}
         <BasicDatePicker
           label={t('expected')}
-          value={formik.values.plannedEndingDate}
+          value={formik.values.plannedEndingDate ?? undefined}
           disablePast
           onChange={handleDateChange}
           errorMessage={

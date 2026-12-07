@@ -22,19 +22,22 @@ import {
   orderPriorityArray,
   OrderPriorityEnum,
 } from '../../types/Order';
+import { API_DATE_FORMAT, defaultPlannedEndingDate } from '../../util/date';
 import * as Styled from './CreateOrder.styles';
 
-const emptyOrderData: CreateOrder = {
+// A function, not a constant: the default date must be "today + 2 weeks" when
+// the page opens, not when the module was first loaded.
+const createEmptyOrderData = (): CreateOrder => ({
   name: '',
   description: '',
   note: '',
   internalNote: false,
-  plannedEndingDate: dayjs().add(2, 'week'),
+  plannedEndingDate: defaultPlannedEndingDate(),
   legalEntity: false,
   acquisitionCost: undefined,
   salePrice: undefined,
   priority: OrderPriorityEnum.MEDIUM,
-};
+});
 
 const CreateOrderPage = () => {
   const navigate = useNavigate();
@@ -45,7 +48,7 @@ const CreateOrderPage = () => {
 
   const isAdmin = useIsCompanyAdmin();
 
-  const initialValues = useMemo(() => emptyOrderData, []);
+  const initialValues = useMemo(createEmptyOrderData, []);
 
   const validationSchema = Yup.object({
     name: Yup.string().required(t('validation.required.name')),
@@ -71,7 +74,7 @@ const CreateOrderPage = () => {
           acquisitionCost: Number(values.acquisitionCost),
           salePrice: Number(values.salePrice),
           plannedEndingDate: dayjs(values.plannedEndingDate).format(
-            'YYYY-MM-DD'
+            API_DATE_FORMAT
           ),
         });
         showSnackbar(t('order-created'), 'success');
