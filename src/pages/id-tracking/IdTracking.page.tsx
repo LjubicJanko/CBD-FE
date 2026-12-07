@@ -480,10 +480,20 @@ const IdTrackingPage = () => {
                                             <p>{formatDate(order.lastUpdatedDate)}</p>
                                         </div>
                                         <div className="id-tracking-details__order-info__container--expected-due">
-                                            <p>{t('orderDetails.plannedEndingDate')}</p>
+                                            <p>
+                                                {order.status === 'DONE'
+                                                    ? t(
+                                                          'orderDetails.dateWhenMovedToDone'
+                                                      )
+                                                    : t(
+                                                          'orderDetails.plannedEndingDate'
+                                                      )}
+                                            </p>
                                             <p>
                                                 {formatDate(
-                                                    order.plannedEndingDate,
+                                                    order.status === 'DONE'
+                                                        ? order.dateWhenMovedToDone
+                                                        : order.plannedEndingDate,
                                                     t('not-set')
                                                 )}
                                             </p>

@@ -157,6 +157,8 @@ export type OrderTracking = {
   /** Null while the order is paused (pausing clears it). */
   plannedEndingDate: string | null;
   lastUpdatedDate: string;
+  /** Set only once the order is DONE. */
+  dateWhenMovedToDone?: string | null;
   legalEntity: boolean;
   amountLeftToPay: number;
   amountLeftToPayWithTax?: number;
