@@ -592,5 +592,39 @@
     "retry": "Retry",
     "order-link-not-found": "The order from the link was not found.",
     "order-load-failed": "Could not load the order.",
-    "show-all-history": "Show all history"
+    "show-all-history": "Show all history",
+    "notifications": {
+        "title": "Notifications",
+        "empty": "No notifications.",
+        "error": "Something went wrong with notifications. Please try again.",
+        "mark-read": "Mark as read",
+        "mark-unread": "Mark as unread",
+        "mark-all-read": "Mark all as read",
+        "delete": "Delete",
+        "delete-all-read": "Delete all read",
+        "view-all": "View all",
+        "unread-only": "Unread only",
+        "settings": "Notification settings",
+        "customer": "Customer",
+        "unknown-actor": "Someone",
+        "bell-aria": "Notifications, {{COUNT}} unread",
+        "preferences-title": "Notifications",
+        "preferences-saved": "Notification settings saved",
+        "message": {
+            "extension-requested": "{{ACTOR}} requested an extension of order {{ORDER}}",
+            "status-changed": "{{ACTOR}} moved order {{ORDER}} from {{FROM}} to {{TO}}",
+            "paused": "{{ACTOR}} paused order {{ORDER}}",
+            "resumed": "{{ACTOR}} resumed order {{ORDER}}",
+            "canceled": "{{ACTOR}} canceled order {{ORDER}}",
+            "archived": "{{ACTOR}} archived order {{ORDER}}",
+            "restored": "{{ACTOR}} restored order {{ORDER}}",
+            "extensions-combined": "{{ACTOR}} combined extensions into order {{ORDER}}"
+        },
+        "type": {
+            "EXTENSION_REQUESTED": "Extension requests",
+            "STATUS_CHANGED": "Status changes",
+            "EXECUTION_STATUS_CHANGED": "Pausing, canceling, archiving and restoring",
+            "EXTENSIONS_COMBINED": "Combined extensions"
+        }
+    }
 }

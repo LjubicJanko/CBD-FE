@@ -6,6 +6,7 @@ import {
   TableRow,
 } from '@mui/material';
 import classNames from 'classnames';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { OrderExecutionStatusEnum, OrderStatusEnum, OrderStatusHistory } from '../../../types/Order';
 import * as Styled from './ChangeHistory.styles';
@@ -13,6 +14,9 @@ import PrintFilesLink from '../../print-files-link/PrintFilesLink.component';
 import { isSafeHttpsHref } from '../../../util/util';
 import { ShippedInfoTooltip } from './shipped-tooltip/ShippedTooltip.component';
 import { formatDateTime } from '../../../util/date';
+import OrdersContext from '../../../store/OrdersProvider/Orders.context';
+
+export const LINKED_ROW_HIGHLIGHT_MS = 3000;
 
 export type ChangeHistoryProps = {
   orderId: number;
@@ -72,9 +76,35 @@ const isExecutionStatusEntry = (row: OrderStatusHistory): boolean => {
 
 const ChangeHistoryComponent = ({ orderId, statusHistory }: ChangeHistoryProps) => {
   const { t } = useTranslation();
+  const { linkedHistoryId, setLinkedHistoryId } = useContext(OrdersContext);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [highlightedId, setHighlightedId] = useState<number | null>(null);
+
+  // Deep link to a history row: scroll it into view and highlight it briefly.
+  // An id that isn't in this order's history is simply dropped.
+  useEffect(() => {
+    if (linkedHistoryId === null) return;
+    const row = containerRef.current?.querySelector(
+      `[data-history-id="${linkedHistoryId}"]`
+    );
+    if (row) {
+      row.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      setHighlightedId(linkedHistoryId);
+    }
+    setLinkedHistoryId(null);
+  }, [linkedHistoryId, setLinkedHistoryId]);
+
+  useEffect(() => {
+    if (highlightedId === null) return;
+    const timeout = window.setTimeout(
+      () => setHighlightedId(null),
+      LINKED_ROW_HIGHLIGHT_MS
+    );
+    return () => window.clearTimeout(timeout);
+  }, [highlightedId]);
 
   return (
-    <Styled.ChangeHistoryContainer className="change-history">
+    <Styled.ChangeHistoryContainer className="change-history" ref={containerRef}>
       <Table
         aria-label="simple table"
         className="change-history__table"
@@ -101,7 +131,9 @@ const ChangeHistoryComponent = ({ orderId, statusHistory }: ChangeHistoryProps) 
             return (
               <TableRow
                 key={row.id}
+                data-history-id={row.id}
                 className={classNames('change-history__row', {
+                  'change-history__row--linked': row.id === highlightedId,
                   'change-history__row--paused': row.executionStatus === OrderExecutionStatusEnum.PAUSED,
                   'change-history__row--reactivated': row.executionStatus === OrderExecutionStatusEnum.ACTIVE,
                 })}

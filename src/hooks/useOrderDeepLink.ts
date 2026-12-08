@@ -5,6 +5,7 @@ import useQueryParams from './useQueryParams';
 import { useSnackbar } from './useSnackbar';
 
 const ORDER_ID_PARAM = 'orderId';
+const HISTORY_ID_PARAM = 'historyId';
 
 const parseOrderId = (value: string | undefined): number | null => {
     if (!value || !/^\d+$/.test(value)) return null;
@@ -13,33 +14,34 @@ const parseOrderId = (value: string | undefined): number | null => {
 };
 
 /**
- * Opens `/dashboard?orderId=<id>` once: reads the id on mount, loads only that
- * order through the context's single-order fetch, and removes the param so a
- * refresh or later filter change doesn't re-open it.
+ * Opens `/dashboard?orderId=<id>[&historyId=<id>]`: reads the ids whenever the
+ * link appears (on mount, or when a notification navigates here while the
+ * dashboard is already open), loads only that order through the context's
+ * single-order fetch, and removes the params so a refresh or later filter
+ * change doesn't re-open it. A `historyId` asks the order's history tab to
+ * reveal that row.
  */
 export const useOrderDeepLink = () => {
     const { t } = useTranslation();
-    const { params, removeQParam } = useQueryParams();
-    const { setSelectedOrderId, selectedOrderError } =
+    const { params, removeMultipleQParams } = useQueryParams();
+    const { setSelectedOrderId, setLinkedHistoryId, selectedOrderError } =
         useContext(OrdersContext);
     const { showSnackbar } = useSnackbar();
 
-    const hasConsumedRef = useRef(false);
     const linkedOrderIdRef = useRef<number | null>(null);
 
     useEffect(() => {
-        if (hasConsumedRef.current) return;
-        hasConsumedRef.current = true;
-
         if (!(ORDER_ID_PARAM in params)) return;
         const orderId = parseOrderId(params[ORDER_ID_PARAM]);
-        removeQParam(ORDER_ID_PARAM);
+        const historyId = parseOrderId(params[HISTORY_ID_PARAM]);
+        removeMultipleQParams([ORDER_ID_PARAM, HISTORY_ID_PARAM]);
         if (orderId === null) return;
         linkedOrderIdRef.current = orderId;
+        setLinkedHistoryId(historyId);
         setSelectedOrderId(orderId);
-        // Intentionally read once on mount.
+        // Re-run only when a new link shows up; the setters are stable.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [params[ORDER_ID_PARAM], params[HISTORY_ID_PARAM]]);
 
     useEffect(() => {
         if (
@@ -49,6 +51,7 @@ export const useOrderDeepLink = () => {
             return;
         }
         linkedOrderIdRef.current = null;
+        setLinkedHistoryId(null);
         showSnackbar(
             t(
                 selectedOrderError.status === 404
@@ -57,5 +60,5 @@ export const useOrderDeepLink = () => {
             ),
             'error'
         );
-    }, [selectedOrderError, showSnackbar, t]);
+    }, [selectedOrderError, setLinkedHistoryId, showSnackbar, t]);
 };

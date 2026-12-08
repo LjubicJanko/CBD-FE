@@ -17,6 +17,9 @@ interface OrdersContext {
   isLoading: boolean;
   selectedOrder: Order | null;
   selectedOrderError: SelectedOrderError | null;
+  /** History row a deep link asked to reveal; cleared once shown. */
+  linkedHistoryId: number | null;
+  setLinkedHistoryId: Dispatch<SetStateAction<number | null>>;
   applyOrderResponse: (response: OrderMutationResponse) => void;
   removeOrderInOverviewList: (orderToUpdate: Order) => void;
   fetchOrders: () => Promise<void>;
@@ -42,6 +45,8 @@ export default createContext<OrdersContext>({
   isLoading: false,
   selectedOrder: null,
   selectedOrderError: null,
+  linkedHistoryId: null,
+  setLinkedHistoryId: () => {},
   applyOrderResponse: () => {},
   removeOrderInOverviewList: () => {},
   fetchOrders: () => new Promise(() => {}),

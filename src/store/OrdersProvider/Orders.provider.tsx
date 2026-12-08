@@ -129,6 +129,7 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
 
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [selectedOrderId, setSelectedOrderId] = useState<number>(-1);
+  const [linkedHistoryId, setLinkedHistoryId] = useState<number | null>(null);
   const [selectedOrderError, setSelectedOrderError] =
     useState<SelectedOrderError | null>(null);
 
@@ -352,12 +353,14 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
       isLoading,
       selectedOrder,
       selectedOrderError,
+      linkedHistoryId,
       applyOrderResponse,
       removeOrderInOverviewList,
       fetchOrders,
       refreshOrdersAfterStatusChange,
       fetchSelectedOrderPayments,
       setSelectedOrder,
+      setLinkedHistoryId,
       setPage,
       setPerPage,
       setSelectedOrderId,
@@ -372,6 +375,7 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
       isLoading,
       selectedOrder,
       selectedOrderError,
+      linkedHistoryId,
       applyOrderResponse,
       removeOrderInOverviewList,
       fetchOrders,

@@ -7,3 +7,4 @@ export { default as tenantSelfService } from './services/tenantSelf';
 export { default as publicTenantService } from './services/publicTenant';
 export { default as attendanceService } from './services/attendance';
 export { default as locationService } from './services/locations';
+export { default as notificationService } from './services/notifications';

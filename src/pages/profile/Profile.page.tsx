@@ -1,9 +1,4 @@
-import {
-    Button,
-    MenuItem,
-    Select,
-    SelectChangeEvent,
-} from '@mui/material';
+import { Button, MenuItem, Select, SelectChangeEvent } from '@mui/material';
 import PersonIcon from '@mui/icons-material/Person';
 import BusinessIcon from '@mui/icons-material/Business';
 import GroupIcon from '@mui/icons-material/Group';
@@ -16,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import * as Styled from './Profile.styles';
 import PersonalInfo from './components/personal-info/PersonalInfo.component';
+import NotificationPreferences from './components/notification-preferences/NotificationPreferences.component';
 import AddUser from './components/add-user/AddUser.component';
 import ShareLink from './components/share-link/ShareLink.component';
 import TenantDetails from './components/tenant-details/TenantDetails.component';
@@ -78,7 +74,12 @@ const ProfilePage = () => {
                                   id: 'personal-info' as const,
                                   label: t('personal-info'),
                                   icon: <PersonIcon fontSize="small" />,
-                                  panel: <PersonalInfo />,
+                                  panel: (
+                                      <>
+                                          <PersonalInfo />
+                                          <NotificationPreferences />
+                                      </>
+                                  ),
                               },
                           ],
                       },
