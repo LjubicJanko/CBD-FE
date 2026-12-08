@@ -57,3 +57,11 @@ export const laptop = (content: FlattenSimpleInterpolation): string => {
         }
         `;
 };
+
+export const desktop = (content: FlattenSimpleInterpolation): string => {
+  return `
+        @media (min-width: ${mMin}px) {
+            ${content.join('')}
+        }
+        `;
+};

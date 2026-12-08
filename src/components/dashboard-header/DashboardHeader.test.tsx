@@ -9,7 +9,13 @@ import OrdersContext from '../../store/OrdersProvider/Orders.context';
 import OrdersProvider from '../../store/OrdersProvider/Orders.provider';
 import { buildOrder, buildPage } from '../../test/orderFixtures';
 import { renderWithProviders } from '../../test/renderWithProviders';
+import {
+    MEDIA,
+    declarationsFor,
+    declarationsOfElement,
+} from '../../test/styleRules';
 import { OrderOverview } from '../../types/Order';
+import { DASHBOARD_COLUMN_GAP, ORDERS_LIST_WIDTH } from '../../util/layout';
 import { privileges } from '../../util/util';
 import OrderDetails from '../order-details/OrderDetails.component';
 import DashboardHeader from './DashboardHeader.component';
@@ -351,5 +357,151 @@ describe('Active orders management: page size', () => {
             expect(lastRequest(fetch).statuses).toEqual(['DESIGN'])
         );
         expect(lastRequest(fetch).page).toBe(0);
+    });
+});
+
+const headerChildren = (container: HTMLElement) =>
+    Array.from(container.querySelector('.dashboard-header')!.children);
+
+describe('Dashboard max content width: dashboard header', () => {
+    const renderHeader = (privilegeList: string[] = []) => {
+        mockFetchPaginated();
+        return renderWithProviders(
+            <OrdersProvider>
+                <DashboardHeader />
+            </OrdersProvider>,
+            { url: '/dashboard', privileges: privilegeList }
+        );
+    };
+
+    it('Dashboard header and body share one two-column grid at desktop', () => {
+        const { container } = renderHeader();
+
+        const desktopGrid = declarationsOfElement(
+            container.querySelector('.dashboard-header')!,
+            MEDIA.desktop
+        );
+        // List column, gap, details column (search + create slot).
+        expect(desktopGrid['grid-template-columns']).toBe(
+            `${ORDERS_LIST_WIDTH}px ${DASHBOARD_COLUMN_GAP}px minmax(0,1fr) auto`
+        );
+        expect(desktopGrid['column-gap']).toBe('0');
+        expect(desktopGrid['grid-template-areas']).toBe(
+            "'filter . search create' 'pagination . active-filters active-filters'"
+        );
+    });
+
+    it('List column controls are aligned to the list column', () => {
+        renderHeader();
+
+        expect(
+            declarationsFor('.dashboard-header__filter', MEDIA.desktop)
+        ).toEqual({ 'justify-self': 'start' });
+        expect(
+            declarationsFor('.dashboard-header__total', MEDIA.desktop)
+        ).toEqual({ 'grid-area': 'filter', 'justify-self': 'end' });
+        expect(
+            declarationsFor('.dashboard-header__pagination', MEDIA.desktop)
+        ).toMatchObject({ 'justify-content': 'center', 'min-width': '0' });
+        expect(
+            declarationsFor('.dashboard-header__pagination')['flex-wrap']
+        ).toBe('wrap');
+        // Pagination and per-page select stay together in one wrapper.
+        const perPage = screen
+            .getByRole('combobox', { name: /per page/i })
+            .closest('.dashboard-header__pagination__per-page')!;
+        expect(perPage.parentElement).toHaveClass(
+            'dashboard-header__pagination'
+        );
+    });
+
+    it('Details column controls are aligned to the details column', () => {
+        renderHeader([privileges.ORDER_CREATE]);
+
+        // Search keeps the details column's start; the form fills up to 400px.
+        expect(
+            declarationsFor('.dashboard-header__search', MEDIA.desktop)
+        ).toEqual({});
+        expect(
+            declarationsFor('.dashboard-header__create', MEDIA.desktop)
+        ).toEqual({
+            'justify-self': 'end',
+            width: 'auto',
+            'margin-left': '16px',
+        });
+        expect(
+            declarationsFor('.dashboard-header__active-filters', MEDIA.desktop)
+        ).toMatchObject({ 'flex-wrap': 'wrap', 'min-width': '0' });
+    });
+
+    it('User without order-create privilege', () => {
+        const { container } = renderHeader();
+
+        const create = container.querySelector('.dashboard-header__create')!;
+        expect(create).toBeEmptyDOMElement();
+        expect(
+            screen.queryByRole('button', { name: /create order/i })
+        ).not.toBeInTheDocument();
+    });
+
+    it('Tablet and mobile dashboard layouts are unchanged', () => {
+        const { container } = renderHeader();
+        const header = container.querySelector('.dashboard-header')!;
+
+        expect(declarationsOfElement(header, MEDIA.tablet)).toEqual({
+            'grid-template-areas':
+                "'filter total' 'search create' 'pagination active-filters'",
+            'grid-template-columns': '1fr 1fr',
+            '-webkit-column-gap': '16px',
+            'column-gap': '16px',
+            'row-gap': '8px',
+        });
+        expect(declarationsOfElement(header, MEDIA.mobile)).toEqual({
+            'grid-template-areas':
+                "'filter create' 'active-filters active-filters' 'search search' 'pagination pagination' 'total total'",
+        });
+        expect(
+            declarationsFor('.dashboard-header__create--btn', MEDIA.mobile)
+        ).toEqual({ width: '100%' });
+        expect(
+            declarationsFor('.dashboard-header__filter', MEDIA.tablet)
+        ).toMatchObject({ width: 'fit-content' });
+        expect(
+            declarationsFor('.dashboard-header__filter', MEDIA.mobile)
+        ).toEqual({ width: '100%' });
+    });
+
+    it('DashboardHeader DOM order, accessible names and translations are unchanged', () => {
+        const { container } = renderHeader([privileges.ORDER_CREATE]);
+
+        expect(
+            headerChildren(container).map((child) =>
+                [...child.classList].find((name) =>
+                    name.startsWith('dashboard-header__')
+                )
+            )
+        ).toEqual([
+            'dashboard-header__filter',
+            'dashboard-header__total',
+            'dashboard-header__search',
+            'dashboard-header__create',
+            'dashboard-header__pagination',
+            'dashboard-header__active-filters',
+        ]);
+        expect(
+            screen.getByRole('button', { name: 'Apply filters' })
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('textbox', { name: 'search orders' })
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('button', { name: 'search' })
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('button', { name: 'Create order' })
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('combobox', { name: /per page/i })
+        ).toBeInTheDocument();
     });
 });

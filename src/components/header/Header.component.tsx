@@ -240,75 +240,77 @@ const HeaderComponent = () => {
   if (!token) {
     return (
       <Styled.PublicHeaderContainer className="public-header">
-        {showBackButton ? (
-          <div className="public-header__with-back-btn">
-            <IconButton
-              className="public-header__with-back-btn--btn"
-              onClick={() => navigate(tenantSlug ? `/${tenantSlug}` : '/')}
-              edge="end"
-            >
-              <ChevronLeftIcon />
-            </IconButton>
-            <h1 className="public-header__with-back-btn--title">
-              {t(`${titleKey}-title`)}
-            </h1>
-            <ShareButton />
-          </div>
-        ) : (
-          <div className="public-header__home">
-            <Select
-              id="language"
-              value={selectedLanguage}
-              className="public-header__language"
-              onChange={(e) => changeLanguage(e.target.value)}
-            >
-              <MenuItem
-                className="public-header__language__menu-item"
-                value="en"
+        <div className="public-header__inner">
+          {showBackButton ? (
+            <div className="public-header__with-back-btn">
+              <IconButton
+                className="public-header__with-back-btn--btn"
+                onClick={() => navigate(tenantSlug ? `/${tenantSlug}` : '/')}
+                edge="end"
               >
-                <img
-                  className={classNames(
-                    'public-header__language__button__flag',
-                    {
-                      'public-header__language__button__flag--selected':
-                        selectedLanguage === 'en',
-                    }
-                  )}
-                  src="/en.png"
-                  alt="english"
-                />
-              </MenuItem>
-              <MenuItem
-                className="public-header__language__menu-item"
-                value="rs"
+                <ChevronLeftIcon />
+              </IconButton>
+              <h1 className="public-header__with-back-btn--title">
+                {t(`${titleKey}-title`)}
+              </h1>
+              <ShareButton />
+            </div>
+          ) : (
+            <div className="public-header__home">
+              <Select
+                id="language"
+                value={selectedLanguage}
+                className="public-header__language"
+                onChange={(e) => changeLanguage(e.target.value)}
               >
-                <img
-                  className={classNames(
-                    'public-header__language__button__flag',
-                    {
-                      'public-header__language__button__flag--selected':
-                        selectedLanguage === 'rs',
-                    }
-                  )}
-                  src="/rs.png"
-                  alt="serbian"
-                />
-              </MenuItem>
-            </Select>
+                <MenuItem
+                  className="public-header__language__menu-item"
+                  value="en"
+                >
+                  <img
+                    className={classNames(
+                      'public-header__language__button__flag',
+                      {
+                        'public-header__language__button__flag--selected':
+                          selectedLanguage === 'en',
+                      }
+                    )}
+                    src="/en.png"
+                    alt="english"
+                  />
+                </MenuItem>
+                <MenuItem
+                  className="public-header__language__menu-item"
+                  value="rs"
+                >
+                  <img
+                    className={classNames(
+                      'public-header__language__button__flag',
+                      {
+                        'public-header__language__button__flag--selected':
+                          selectedLanguage === 'rs',
+                      }
+                    )}
+                    src="/rs.png"
+                    alt="serbian"
+                  />
+                </MenuItem>
+              </Select>
 
-            {showHeaderLogin && (
-              <Button
-                variant="outlined"
-                className="public-header__home__login-btn"
-                onClick={() =>
-                  navigate(tenantSlug ? `/login/${tenantSlug}` : '/login')
-                }
-              >
-                {t('login')}
-              </Button>
-            )}
-          </div>
-        )}
+              {showHeaderLogin && (
+                <Button
+                  variant="outlined"
+                  className="public-header__home__login-btn"
+                  onClick={() =>
+                    navigate(tenantSlug ? `/login/${tenantSlug}` : '/login')
+                  }
+                >
+                  {t('login')}
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
       </Styled.PublicHeaderContainer>
     );
   }
@@ -348,20 +350,22 @@ const HeaderComponent = () => {
 
   return (
     <Styled.HeaderContainer className="header">
-      {tenantSlot && <div className="header__tenant">{tenantSlot}</div>}
-      {logo}
-      <div className="header__right">
-        <AttendanceButton />
-        <IconButton
-          id="user-button"
-          className="header__menu-btn"
-          aria-controls={open ? 'user-menu' : undefined}
-          aria-haspopup="true"
-          aria-expanded={open ? 'true' : undefined}
-          onClick={handleClick}
-        >
-          <MenuIcon />
-        </IconButton>
+      <div className="header__inner">
+        {tenantSlot && <div className="header__tenant">{tenantSlot}</div>}
+        {logo}
+        <div className="header__right">
+          <AttendanceButton />
+          <IconButton
+            id="user-button"
+            className="header__menu-btn"
+            aria-controls={open ? 'user-menu' : undefined}
+            aria-haspopup="true"
+            aria-expanded={open ? 'true' : undefined}
+            onClick={handleClick}
+          >
+            <MenuIcon />
+          </IconButton>
+        </div>
       </div>
       <Menu
         id="user-menu"

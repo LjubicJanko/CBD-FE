@@ -1,6 +1,7 @@
 import styled, { css } from 'styled-components';
-import { mobile, tablet } from '../../util/breakpoints';
+import { desktop, mobile, tablet } from '../../util/breakpoints';
 import theme from '../../styles/theme';
+import { DASHBOARD_COLUMN_GAP, ORDERS_LIST_WIDTH } from '../../util/layout';
 
 export const DashboardContainer = styled.div`
   width: 100%;
@@ -42,6 +43,10 @@ export const DashboardContainer = styled.div`
       ${tablet(css`
         width: 100%;
       `)}
+      ${desktop(css`
+        width: 100%;
+        max-width: 400px;
+      `)}
 
       .input-base {
         margin-left: 1px;
@@ -75,6 +80,10 @@ export const DashboardContainer = styled.div`
       padding-bottom: 16px;
       height: fit-content;
       margin-bottom: 16px;
+
+      ${desktop(css`
+        grid-area: details;
+      `)}
     }
   }
 
@@ -90,6 +99,16 @@ export const DashboardContainer = styled.div`
       ${tablet(css`
         flex-direction: column;
         gap: 64px;
+      `)}
+
+      /* Same columns as the dashboard header. The details column stays
+         reserved even when no order is selected. */
+      ${desktop(css`
+        display: grid;
+        grid-template-areas: 'orders details';
+        grid-template-columns: ${ORDERS_LIST_WIDTH}px minmax(0, 1fr);
+        column-gap: ${DASHBOARD_COLUMN_GAP}px;
+        align-items: start;
       `)}
     }
   }

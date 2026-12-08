@@ -1,6 +1,7 @@
 import styled, { css } from 'styled-components';
 import theme from '../../styles/theme';
-import { mobile, tablet } from '../../util/breakpoints';
+import { desktop, mobile, tablet } from '../../util/breakpoints';
+import { DASHBOARD_COLUMN_GAP, ORDERS_LIST_WIDTH } from '../../util/layout';
 
 export const Container = styled.div`
   display: grid;
@@ -16,6 +17,19 @@ export const Container = styled.div`
     'pagination pagination active-filters active-filters';
 
   row-gap: 20px;
+
+  /* Same columns as the dashboard body: list controls sit over the orders
+     list, search/create/active filters over the order details. Filter and
+     total share the list column's first cell, at its two edges. */
+  ${desktop(css`
+    grid-template-areas:
+      'filter . search create'
+      'pagination . active-filters active-filters';
+    grid-template-columns:
+      ${ORDERS_LIST_WIDTH}px ${DASHBOARD_COLUMN_GAP}px minmax(0, 1fr)
+      auto;
+    column-gap: 0;
+  `)}
 
   ${tablet(css`
     grid-template-areas:
@@ -62,6 +76,10 @@ export const Container = styled.div`
       ${mobile(css`
         width: 100%;
       `)}
+
+      ${desktop(css`
+        justify-self: start;
+      `)}
     }
 
     &__total {
@@ -80,6 +98,11 @@ export const Container = styled.div`
       ${mobile(css`
         width: 100%;
         text-align: center;
+      `)}
+
+      ${desktop(css`
+        grid-area: filter;
+        justify-self: end;
       `)}
     }
 
@@ -103,6 +126,12 @@ export const Container = styled.div`
         justify-content: left;
       `)}
 
+      ${desktop(css`
+        justify-self: end;
+        width: auto;
+        margin-left: 16px;
+      `)}
+
       &--btn {
         color: ${theme.PRIMARY_1};
         background-color: ${theme.PRIMARY_2};
@@ -124,6 +153,11 @@ export const Container = styled.div`
 
       ${mobile(css`
         justify-content: center;
+      `)}
+
+      ${desktop(css`
+        justify-content: center;
+        min-width: 0;
       `)}
 
       &__per-page {
@@ -164,6 +198,11 @@ export const Container = styled.div`
 
       ${mobile(css`
         display: none;
+      `)}
+
+      ${desktop(css`
+        flex-wrap: wrap;
+        min-width: 0;
       `)}
 
       &--chip {

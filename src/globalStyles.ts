@@ -1,6 +1,7 @@
 import { createGlobalStyle, css } from 'styled-components';
 import { mobile } from './util/breakpoints';
 import { withAlpha } from './styles/theme';
+import { CONTENT_MAX_WIDTH } from './util/layout';
 
 export const GlobalStyle = createGlobalStyle`
   /* Default values for the tenant-overridable brand hues. applyTenantTheme()
@@ -65,9 +66,6 @@ export const GlobalStyle = createGlobalStyle`
   html, body {
     margin: 0;
     height: 100%;
-    max-width: 1920px;
-    margin-left: auto;
-    margin-right: auto;
     overflow-y: auto !important;
 
     h2, h3, p {
@@ -95,12 +93,12 @@ export const GlobalStyle = createGlobalStyle`
         padding-top: 80px;
       `)};
 
-      /* Cap the readable content width and center it so pages don't sprawl
-         edge-to-edge on large (27"+) displays. Pages keep their own
-         horizontal padding, which now breathes inside this container. The
-         full-bleed header is intentionally left edge-anchored. */
+      /* Cap the working area and center it so actions don't drift apart on
+         large monitors. Pages keep their own horizontal padding inside this
+         container. The header's background stays full width; its content
+         uses the same cap (see Header.styles.tsx). */
       width: 100%;
-      max-width: 1440px;
+      max-width: ${CONTENT_MAX_WIDTH}px;
       margin-left: auto;
       margin-right: auto;
 
