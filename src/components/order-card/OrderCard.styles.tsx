@@ -2,6 +2,7 @@ import styled, { css } from 'styled-components';
 import theme from '../../styles/theme';
 import { Chip } from '@mui/material';
 import { mobile } from '../../util/breakpoints';
+import { ORDERS_LIST_WIDTH } from '../../util/layout';
 
 export const OrderCardContainer = styled.div`
   display: flex;
@@ -16,7 +17,7 @@ export const OrderCardContainer = styled.div`
   cursor: pointer;
 
   /* todo responsive */
-  width: 380px;
+  width: ${ORDERS_LIST_WIDTH}px;
   min-height: 215px;
 
   ${mobile(css`

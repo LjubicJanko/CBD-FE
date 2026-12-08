@@ -1,6 +1,19 @@
 import styled, { css } from 'styled-components';
 import { mobile } from '../../util/breakpoints';
 import theme, { accentAlpha } from '../../styles/theme';
+import { CONTENT_MAX_WIDTH } from '../../util/layout';
+
+/* The header background spans the whole window; its content sits in this
+   inner box, capped to the same width as the page content below. */
+const headerInner = css`
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: ${CONTENT_MAX_WIDTH}px;
+  height: 100%;
+  margin: 0 auto;
+`;
 
 export const HeaderContainer = styled.header`
   position: fixed;
@@ -14,16 +27,13 @@ export const HeaderContainer = styled.header`
   width: 100%;
   font-family: 'Afacad', serif;
   height: 80px;
-  padding: 0 20px;
   background-color: ${theme.PRIMARY_1};
   box-shadow: 0px 2px 6px 2px ${theme.SHADOW};
-  max-width: 1920px;
-  margin-left: auto;
-  margin-right: auto;
 
-  ${mobile(css`
-    padding: 0 16px;
-  `)}
+  .header__inner {
+    ${headerInner}
+    justify-content: center;
+  }
 
   .header__right {
     position: absolute;
@@ -122,14 +132,18 @@ export const PublicHeaderContainer = styled.header`
   align-items: center;
   width: 100%;
   height: 80px;
-  padding: 0 20px;
   background-color: ${theme.PRIMARY_1};
   box-shadow: 0px 2px 6px 2px ${theme.SHADOW};
   font-family: 'Afacad', serif;
 
-  ${mobile(css`
-    padding: 0 16px;
-  `)}
+  .public-header__inner {
+    ${headerInner}
+    padding: 0 20px;
+
+    ${mobile(css`
+      padding: 0 16px;
+    `)}
+  }
 
   .logo {
     position: absolute;
