@@ -17,6 +17,7 @@ import HowToRegIcon from '@mui/icons-material/HowToReg';
 import MenuIcon from '@mui/icons-material/Menu';
 import ShareButton from '../share-button/ShareButton.component';
 import AttendanceButton from '../attendance-button/AttendanceButton.component';
+import NotificationBell from '../notification-bell/NotificationBell.component';
 import { platformService, publicTenantService } from '../../api';
 import { getLogoAbsoluteUrl, Tenant } from '../../api/services/platform';
 import { PublicTenant } from '../../api/services/publicTenant';
@@ -355,6 +356,7 @@ const HeaderComponent = () => {
         {logo}
         <div className="header__right">
           <AttendanceButton />
+          <NotificationBell />
           <IconButton
             id="user-button"
             className="header__menu-btn"

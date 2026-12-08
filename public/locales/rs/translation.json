@@ -592,5 +592,39 @@
     "retry": "Pokušaj ponovo",
     "order-link-not-found": "Porudžbina iz linka nije pronađena.",
     "order-load-failed": "Učitavanje porudžbine nije uspelo.",
-    "show-all-history": "Prikaži svu istoriju"
+    "show-all-history": "Prikaži svu istoriju",
+    "notifications": {
+        "title": "Obaveštenja",
+        "empty": "Nema obaveštenja.",
+        "error": "Došlo je do greške sa obaveštenjima. Pokušajte ponovo.",
+        "mark-read": "Označi kao pročitano",
+        "mark-unread": "Označi kao nepročitano",
+        "mark-all-read": "Označi sve kao pročitano",
+        "delete": "Obriši",
+        "delete-all-read": "Obriši sva pročitana",
+        "view-all": "Prikaži sva",
+        "unread-only": "Samo nepročitana",
+        "settings": "Podešavanja obaveštenja",
+        "customer": "Kupac",
+        "unknown-actor": "Nepoznat korisnik",
+        "bell-aria": "Obaveštenja, nepročitanih: {{COUNT}}",
+        "preferences-title": "Obaveštenja",
+        "preferences-saved": "Podešavanja obaveštenja su sačuvana",
+        "message": {
+            "extension-requested": "{{ACTOR}} traži doradu porudžbine {{ORDER}}",
+            "status-changed": "{{ACTOR}} menja status porudžbine {{ORDER}}: {{FROM}} → {{TO}}",
+            "paused": "{{ACTOR}} pauzira porudžbinu {{ORDER}}",
+            "resumed": "{{ACTOR}} nastavlja porudžbinu {{ORDER}}",
+            "canceled": "{{ACTOR}} otkazuje porudžbinu {{ORDER}}",
+            "archived": "{{ACTOR}} arhivira porudžbinu {{ORDER}}",
+            "restored": "{{ACTOR}} vraća porudžbinu {{ORDER}}",
+            "extensions-combined": "{{ACTOR}} objedinjuje dorade u porudžbinu {{ORDER}}"
+        },
+        "type": {
+            "EXTENSION_REQUESTED": "Zahtevi za doradu",
+            "STATUS_CHANGED": "Promene statusa",
+            "EXECUTION_STATUS_CHANGED": "Pauziranje, otkazivanje, arhiviranje i vraćanje",
+            "EXTENSIONS_COMBINED": "Objedinjene dorade"
+        }
+    }
 }

@@ -25,7 +25,7 @@ import {
 } from '@mui/material';
 import axios from 'axios';
 import classNames from 'classnames';
-import React, { useCallback, useContext, useMemo, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { orderService } from '../../api';
 import { usePrivileges } from '../../hooks/usePrivileges';
@@ -159,6 +159,12 @@ const OrderDetailsComponent = () => {
   }, [selectedOrder?.status]);
 
   const [value, setValue] = React.useState(0);
+  const { linkedHistoryId } = useContext(OrdersContext);
+
+  // A notification deep link to a history row opens the history tab.
+  useEffect(() => {
+    if (linkedHistoryId !== null) setValue(1);
+  }, [linkedHistoryId]);
 
   const isMobile = width < xxsMax;
 

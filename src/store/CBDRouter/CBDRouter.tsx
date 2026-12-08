@@ -4,6 +4,7 @@ import {
   HomePage,
   IdTrackingPage,
   LoginPage,
+  NotificationsPage,
   ProfilePage,
 } from '../../pages';
 import {
@@ -30,6 +31,7 @@ import OrderExtensionPage from '../../pages/order-еxtension/OrderExtension.page
 import PublicFooter from '../../components/public-footer/PublicFooter.component';
 import BannerProvider from '../BannerProvider';
 import AttendanceProvider from '../AttendanceProvider';
+import NotificationsProvider from '../NotificationsProvider';
 import React, { lazy, Suspense } from 'react';
 import { CircularProgress } from '@mui/material';
 
@@ -69,12 +71,14 @@ const PrivateLayout: React.FC = () => {
   return (
     <BannerProvider>
       <AttendanceProvider>
-        <HeaderComponent />
-        <main>
-          <Suspense fallback={<RouteFallback />}>
-            <Outlet />
-          </Suspense>
-        </main>
+        <NotificationsProvider>
+          <HeaderComponent />
+          <main>
+            <Suspense fallback={<RouteFallback />}>
+              <Outlet />
+            </Suspense>
+          </main>
+        </NotificationsProvider>
       </AttendanceProvider>
     </BannerProvider>
   );
@@ -172,6 +176,7 @@ const CBDRouter: React.FC = (): JSX.Element => {
                     </OrdersProvider>
                   }
                 />
+                <Route path="notifications" element={<NotificationsPage />} />
                 <Route
                   element={
                     <ProtectedRoute

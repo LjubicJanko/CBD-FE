@@ -30,6 +30,12 @@ export const ChangeHistoryContainer = styled.div`
       &--reactivated {
         background-color: ${theme.SUCCESS_SOFT};
       }
+
+      &--linked,
+      &--linked:hover {
+        background-color: ${theme.ACCENT_SOFT};
+        box-shadow: inset 3px 0 0 ${theme.PRIMARY_2};
+      }
     }
 
     &__transition {

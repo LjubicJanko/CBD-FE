@@ -9,3 +9,4 @@ export { default as SelectTenantPage } from './select-tenant/SelectTenant.page';
 export { default as AttendancePage } from './attendance/Attendance.page';
 export { default as AttendanceHubPage } from './attendance/AttendanceHub.page';
 export { default as AttendanceScanPage } from './attendance-scan/AttendanceScan.page';
+export { default as NotificationsPage } from './notifications/Notifications.page';
