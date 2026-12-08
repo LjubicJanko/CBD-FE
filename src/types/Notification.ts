@@ -14,6 +14,8 @@ export type AppNotification = {
     historyId: number | null;
     actorType: NotificationActorType;
     actorName: string | null;
+    customerName: string | null;
+    customerPhone: string | null;
     fromStatus: string | null;
     toStatus: string | null;
     fromExecutionStatus: string | null;

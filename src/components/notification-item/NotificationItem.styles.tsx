@@ -17,9 +17,32 @@ export const NotificationItemContainer = styled.li`
     }
 
     .notification-item {
-        &__main {
+        &__content {
             flex: 1;
             min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        &__phone {
+            font-size: 13px;
+            color: ${theme.SECONDARY_2};
+
+            &--link {
+                display: inline-block;
+                padding: 6px 0;
+                text-decoration: underline;
+
+                &:focus-visible {
+                    outline: 2px solid ${theme.PRIMARY_2};
+                    outline-offset: 2px;
+                }
+            }
+        }
+
+        &__main {
+            width: 100%;
             display: flex;
             flex-direction: column;
             gap: 4px;

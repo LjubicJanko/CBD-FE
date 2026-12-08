@@ -10,6 +10,8 @@ export const buildNotification = (
     historyId: 42,
     actorType: 'STAFF',
     actorName: 'marko',
+    customerName: null,
+    customerPhone: null,
     fromStatus: 'DESIGN',
     toStatus: 'PRINT_READY',
     fromExecutionStatus: null,
