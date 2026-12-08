@@ -7,7 +7,9 @@ import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import 'dayjs/locale/sr';
 import { useTranslation } from 'react-i18next';
+import useResponsiveWidth from '../../hooks/useResponsiveWidth';
 import { AppNotification } from '../../types/Notification';
+import { xxsMax } from '../../util/breakpoints';
 import { formatDateTime } from '../../util/date';
 import { getNotificationMessageKey } from '../../util/notifications';
 import * as Styled from './NotificationItem.styles';
@@ -29,9 +31,11 @@ const NotificationItem = ({
 }: NotificationItemProps) => {
     const { t, i18n } = useTranslation();
 
+    const isMobile = useResponsiveWidth() <= xxsMax;
+
     const actor =
         notification.actorType === 'CUSTOMER'
-            ? t('notifications.customer')
+            ? notification.customerName || t('notifications.customer')
             : (notification.actorName ?? t('notifications.unknown-actor'));
 
     const message = t(
@@ -54,6 +58,10 @@ const NotificationItem = ({
             : 'notifications.mark-read'
     );
 
+    const customerPhone = notification.customerPhone?.trim();
+    const dialNumber = customerPhone?.replace(/(?!^\+)[^\d]/g, '') ?? '';
+    const isDialable = /\d/.test(dialNumber);
+
     return (
         <Styled.NotificationItemContainer
             className={classNames('notification-item', {
@@ -61,23 +69,40 @@ const NotificationItem = ({
             })}
             data-testid={`notification-${notification.id}`}
         >
-            <button
-                type="button"
-                className="notification-item__main"
-                onClick={() => onOpen(notification)}
-            >
-                <span className="notification-item__message">{message}</span>
-                <span className="notification-item__meta">
-                    <Tooltip title={relative}>
-                        <span className="notification-item__time">
-                            {formatDateTime(notification.createdAt)}
-                        </span>
-                    </Tooltip>
-                    <span className="notification-item__order">
-                        {notification.orderName}
+            <div className="notification-item__content">
+                <button
+                    type="button"
+                    className="notification-item__main"
+                    onClick={() => onOpen(notification)}
+                >
+                    <span className="notification-item__message">
+                        {message}
                     </span>
-                </span>
-            </button>
+                    <span className="notification-item__meta">
+                        <Tooltip title={relative}>
+                            <span className="notification-item__time">
+                                {formatDateTime(notification.createdAt)}
+                            </span>
+                        </Tooltip>
+                        <span className="notification-item__order">
+                            {notification.orderName}
+                        </span>
+                    </span>
+                </button>
+                {customerPhone &&
+                    (isMobile && isDialable ? (
+                        <a
+                            className="notification-item__phone notification-item__phone--link"
+                            href={`tel:${dialNumber}`}
+                        >
+                            {customerPhone}
+                        </a>
+                    ) : (
+                        <span className="notification-item__phone">
+                            {customerPhone}
+                        </span>
+                    ))}
+            </div>
             <div className="notification-item__actions">
                 <Tooltip title={toggleLabel}>
                     <IconButton
