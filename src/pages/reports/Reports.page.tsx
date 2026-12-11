@@ -363,9 +363,7 @@ const ReportsPage = () => {
                                             </span>
                                         </Styled.StatCard>
                                     )}
-                                    <Styled.ViewAllLink
-                                        to="/reports/payments?tab=payments"
-                                    >
+                                    <Styled.ViewAllLink to="/reports/payments?tab=payments&archived=1">
                                         {t('view-all-payments')}
                                     </Styled.ViewAllLink>
                                 </Styled.PaymentsEntry>
