@@ -593,6 +593,8 @@
     "order-link-not-found": "The order from the link was not found.",
     "order-load-failed": "Could not load the order.",
     "show-all-history": "Show all history",
+    "include-archived-orders": "Include archived orders",
+    "order-status": "Order status",
     "notifications": {
         "title": "Notifications",
         "empty": "No notifications.",

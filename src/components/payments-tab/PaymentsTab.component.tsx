@@ -18,7 +18,9 @@ import reportsService from '../../api/services/reports';
 import { SortType } from '../modals/filters/FiltersModal.component';
 import { usePageForKey } from '../../hooks/usePageForKey';
 import { useReportRequest } from '../../hooks/useReportRequest';
+import { OrderExecutionStatusEnum } from '../../types/Order';
 import { PaymentsReportMethodFilter } from '../../types/Report';
+import useQueryParams from '../../hooks/useQueryParams';
 import { formatCurrency } from '../../util/currency';
 import { StatCard, StatsGrid } from '../../pages/reports/Reports.styles';
 import ReportFilterChip from '../report-table/ReportFilterChip.component';
@@ -31,6 +33,7 @@ export type PaymentsTabProps = {
     from: string | undefined;
     to: string;
     isRangeValid: boolean;
+    includeArchived: boolean;
 };
 
 const METHOD_OPTIONS: PaymentsReportMethodFilter[] = [
@@ -41,14 +44,27 @@ const METHOD_OPTIONS: PaymentsReportMethodFilter[] = [
     'UNSPECIFIED',
 ];
 
-const PaymentsTab = ({ from, to, isRangeValid }: PaymentsTabProps) => {
+const EXECUTION_STATUS_KEYS: Record<OrderExecutionStatusEnum, string> = {
+    ACTIVE: 'execution-status-active',
+    PAUSED: 'paused',
+    CANCELED: 'canceled',
+    ARCHIVED: 'archived',
+};
+
+const PaymentsTab = ({
+    from,
+    to,
+    isRangeValid,
+    includeArchived,
+}: PaymentsTabProps) => {
     const { t } = useTranslation();
+    const { setQParam, removeQParam } = useQueryParams<{ archived: string }>();
 
     const [methods, setMethods] = useState<PaymentsReportMethodFilter[]>([]);
     const [sort, setSort] = useState<SortType>('desc');
 
     const [page, setPage] = usePageForKey(
-        JSON.stringify([from, to, methods, sort])
+        JSON.stringify([from, to, methods, sort, includeArchived])
     );
 
     const fetcher = useCallback(
@@ -58,10 +74,11 @@ const PaymentsTab = ({ from, to, isRangeValid }: PaymentsTabProps) => {
                 to,
                 methods,
                 sort,
+                includeArchived,
                 page,
                 perPage: DEFAULT_PER_PAGE,
             }),
-        [from, to, methods, sort, page]
+        [from, to, methods, sort, includeArchived, page]
     );
     const { data, isLoading, hasError, retry } = useReportRequest(
         fetcher,
@@ -80,6 +97,14 @@ const PaymentsTab = ({ from, to, isRangeValid }: PaymentsTabProps) => {
                 : t('method-unspecified'),
         [t]
     );
+
+    const toggleIncludeArchived = () =>
+        includeArchived ? removeQParam('archived') : setQParam('archived', '1');
+
+    const statusLabel = (status: string) => {
+        const key = EXECUTION_STATUS_KEYS[status as OrderExecutionStatusEnum];
+        return key ? t(key) : status;
+    };
 
     const toggleMethod = (method: PaymentsReportMethodFilter) =>
         setMethods((old) =>
@@ -135,6 +160,11 @@ const PaymentsTab = ({ from, to, isRangeValid }: PaymentsTabProps) => {
                         ))}
                     </div>
                 </div>
+                <ReportFilterChip
+                    label={t('include-archived-orders')}
+                    isActive={includeArchived}
+                    onClick={toggleIncludeArchived}
+                />
                 <ReportSortSelect
                     value={sort}
                     onChange={setSort}
@@ -252,6 +282,9 @@ const PaymentsTab = ({ from, to, isRangeValid }: PaymentsTabProps) => {
                                             {t('amount')}
                                         </TableCell>
                                         <TableCell className="report-table__header-cell">
+                                            {t('order-status')}
+                                        </TableCell>
+                                        <TableCell className="report-table__header-cell">
                                             {t('note')}
                                         </TableCell>
                                     </TableRow>
@@ -268,7 +301,9 @@ const PaymentsTab = ({ from, to, isRangeValid }: PaymentsTabProps) => {
                                                     'transaction-date'
                                                 )}
                                             >
-                                                {formatDate(payment.paymentDate)}
+                                                {formatDate(
+                                                    payment.paymentDate
+                                                )}
                                             </TableCell>
                                             <TableCell
                                                 className="report-table__cell report-table__cell--order"
@@ -303,6 +338,14 @@ const PaymentsTab = ({ from, to, isRangeValid }: PaymentsTabProps) => {
                                                 data-label={t('amount')}
                                             >
                                                 {formatCurrency(payment.amount)}
+                                            </TableCell>
+                                            <TableCell
+                                                className="report-table__cell"
+                                                data-label={t('order-status')}
+                                            >
+                                                {statusLabel(
+                                                    payment.orderExecutionStatus
+                                                )}
                                             </TableCell>
                                             <TableCell
                                                 className="report-table__cell report-table__cell--note"

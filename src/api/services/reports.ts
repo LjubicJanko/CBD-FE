@@ -38,6 +38,7 @@ export type FetchPaymentsReportProps = FetchReportProps & {
     page?: number;
     perPage?: number;
     sort?: SortType;
+    includeArchived?: boolean;
 };
 
 export type FetchUnpaidOrdersReportProps = FetchReportProps & {
@@ -63,6 +64,8 @@ const getPaymentsReport = async (props: FetchPaymentsReportProps) =>
                 ...(props.methods?.length && {
                     methods: props.methods.join(','),
                 }),
+                // Only sent when true: the BE default is ACTIVE + PAUSED.
+                ...(props.includeArchived && { includeArchived: true }),
                 page: props.page ?? 0,
                 perPage: clampPerPage(props.perPage ?? 50),
                 sort: props.sort ?? 'desc',

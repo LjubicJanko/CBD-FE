@@ -1,3 +1,4 @@
+import { OrderExecutionStatusEnum } from './Order';
 import { PaginatedResponse } from './Response';
 
 export type OrderReport = {
@@ -36,6 +37,7 @@ export type PaymentReportRow = {
     paymentDate: string;
     paymentMethod: Exclude<PaymentsReportMethodFilter, 'UNSPECIFIED'> | null;
     note?: string | null;
+    orderExecutionStatus: OrderExecutionStatusEnum;
 };
 
 export type PaymentsReport = PaginatedResponse<PaymentReportRow[]> & {

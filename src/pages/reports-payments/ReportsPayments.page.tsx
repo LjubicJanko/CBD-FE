@@ -32,7 +32,10 @@ const ReportsPaymentsPage = () => {
             tab: string;
             from: string;
             to: string;
+            archived: string;
         }>();
+
+    const includeArchived = params.archived === '1';
 
     const tab: ReportTab = params.tab === 'unpaid' ? 'unpaid' : 'payments';
 
@@ -132,6 +135,7 @@ const ReportsPaymentsPage = () => {
                         from={fromStr}
                         to={toStr}
                         isRangeValid={isRangeValid}
+                        includeArchived={includeArchived}
                     />
                 ) : (
                     <UnpaidOrdersTab
