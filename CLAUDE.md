@@ -8,7 +8,7 @@ Order tracking and management SPA for a business called CBD. Built with React 18
 - `npm run build`, TypeScript check + Vite production build (`tsc -b && vite build`)
 - `npm run lint`, ESLint (flat config, ESLint 9)
 - `npm run preview`, Preview production build locally
-- No test framework is configured.
+- `npm test`, Run the Vitest tests once (`vitest run`)
 
 ## Architecture
 
