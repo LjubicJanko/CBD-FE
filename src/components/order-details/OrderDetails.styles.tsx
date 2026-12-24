@@ -6,12 +6,8 @@ export const OrderDetailsContainer = styled.div`
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  height: 100%;
   background-color: ${theme.SECONDARY_2};
-
-  ${desktop(css`
-    gap: 16px;
-  `)}
 
   [role='tabpanel'] > div {
     ${desktop(css`
@@ -27,6 +23,8 @@ export const OrderDetailsContainer = styled.div`
       display: flex;
       align-items: center;
       gap: 8px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid ${theme.SECONDARY_1};
 
       ${tablet(css`
         flex-wrap: wrap;
@@ -86,6 +84,39 @@ export const OrderDetailsContainer = styled.div`
           padding: 4px;
           width: auto !important;
         }
+      }
+    }
+
+    &__content {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      margin: 0 -12px 0 -8px;
+      padding: 16px 12px 0 8px;
+      scrollbar-color: ${theme.PRIMARY_1} transparent;
+
+      ${tablet(css`
+        gap: 32px;
+      `)}
+
+      &::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background: ${theme.PRIMARY_1};
+      }
+
+      &:focus-visible {
+        outline: 2px solid ${theme.PRIMARY_1};
+      }
+
+      > * {
+        flex-shrink: 0;
       }
     }
 
@@ -240,10 +271,6 @@ export const OrderDetailsContainer = styled.div`
     ${mobile(css`
       align-self: center;
     `)}
-  }
-
-  hr {
-    border-color: ${theme.SECONDARY_1};
   }
 
   button {

@@ -11,7 +11,6 @@ import {
   Box,
   Button,
   Chip,
-  Divider,
   IconButton,
   MenuItem,
   Select,
@@ -54,11 +53,7 @@ import OrderPayments from './components/order-payments/OrderPayments.component';
 import ContactInfoForm from './components/contact-info-form/ContactInfoForm.component';
 import CombineExtensionsModal from '../modals/combine-extensions/CombineExtensionsModal.component';
 
-// Mirrors the `description` property of the backend's 403 ProblemDetail
-// (GlobalExceptionHandler, AccessDeniedException). Keep in sync with the BE.
-// privateClient only inspects `data.message` for 403s, so this does not
-// interfere with its recovery logic.
-const STATUS_FORBIDDEN_DESCRIPTION ='You are not authorized to access this resource';
+const BACKEND_ACCESS_DENIED_DESCRIPTION = 'You are not authorized to access this resource';
 
 const EMPTY_CONFIRM_MODAL: ConfirmModalProps = {
   isOpen: false,
@@ -66,6 +61,20 @@ const EMPTY_CONFIRM_MODAL: ConfirmModalProps = {
   hideNote: false,
   onConfirm: () => {},
   onCancel: () => {},
+};
+
+const ORDER_TAB = {
+  INFORMATION: 0,
+  HISTORY: 1,
+  PAYMENTS: 2,
+  CONTACT: 3,
+} as const;
+
+type ExpectedDateRequest = 'reactivate' | 'restore';
+
+const EXPECTED_DATE_TEXT_KEYS: Record<ExpectedDateRequest, string> = {
+  reactivate: 'reactivate-confirm',
+  restore: 'restore-confirm',
 };
 
 export type OrderDetailsProps = { order?: Order };
@@ -113,11 +122,8 @@ const OrderDetailsComponent = () => {
 
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
   const [isCombineModalOpen, setIsCombineModalOpen] = useState(false);
-  // A new expected date is needed when reactivating a paused order, or when
-  // restoring an order whose date was cleared (it was paused before).
-  const [reactivateModalText, setReactivateModalText] = useState<
-    string | null
-  >(null);
+  const [expectedDateRequest, setExpectedDateRequest] =
+    useState<ExpectedDateRequest | null>(null);
   const [confirmModalProps, setConfirmModalProps] =
     useState(EMPTY_CONFIRM_MODAL);
 
@@ -158,34 +164,35 @@ const OrderDetailsComponent = () => {
     return extensionStatuses;
   }, [selectedOrder?.status]);
 
-  const [value, setValue] = React.useState(0);
+  const [activeTab, setActiveTab] = useState<number>(ORDER_TAB.INFORMATION);
   const { linkedHistoryId } = useContext(OrdersContext);
 
-  // A notification deep link to a history row opens the history tab.
   useEffect(() => {
-    if (linkedHistoryId !== null) setValue(1);
+    if (linkedHistoryId !== null) setActiveTab(ORDER_TAB.HISTORY);
   }, [linkedHistoryId]);
 
   const isMobile = width < xxsMax;
 
   const tabOptions = useMemo(() => {
     const options = [
-      { label: t('information'), index: 0 },
-      { label: t('change-history'), index: 1 },
+      { label: t('information'), index: ORDER_TAB.INFORMATION },
+      { label: t('change-history'), index: ORDER_TAB.HISTORY },
       ...(privileges.canAddPayment
-        ? [{ label: t('payments'), index: 2 }]
+        ? [{ label: t('payments'), index: ORDER_TAB.PAYMENTS }]
         : []),
-      { label: t('contact-info'), index: 3 },
+      ...(isAdmin
+        ? [{ label: t('contact-info'), index: ORDER_TAB.CONTACT }]
+        : []),
     ];
     return options;
-  }, [t, privileges.canAddPayment]);
+  }, [t, privileges.canAddPayment, isAdmin]);
 
   const handleChange = (_: React.SyntheticEvent, newValue: number) => {
-    setValue(newValue);
+    setActiveTab(newValue);
   };
 
   const handleSelectChange = (event: SelectChangeEvent<number>) => {
-    setValue(event.target.value as number);
+    setActiveTab(event.target.value as number);
   };
 
   const isMoveButtonDisabled = useMemo(() => {
@@ -276,7 +283,7 @@ const OrderDetailsComponent = () => {
         const isForbidden =
           axios.isAxiosError(error) &&
           error.response?.status === 403 &&
-          error.response.data?.description === STATUS_FORBIDDEN_DESCRIPTION;
+          error.response.data?.description === BACKEND_ACCESS_DENIED_DESCRIPTION;
         showSnackbar(
           t(
             isForbidden
@@ -287,8 +294,7 @@ const OrderDetailsComponent = () => {
         );
       }
       resetConfirmModal();
-      setReactivateModalText(null);
-      // The order may have left the current filter, so re-sync the list.
+      setExpectedDateRequest(null);
       if (succeeded) await refreshOrdersAfterStatusChange();
     },
     [
@@ -340,7 +346,7 @@ const OrderDetailsComponent = () => {
         show: privileges.canPauseOrder && isPaused,
         label: t('reactivate'),
         icon: <ReplayIcon />,
-        onClick: () => setReactivateModalText(t('reactivate-confirm')),
+        onClick: () => setExpectedDateRequest('reactivate'),
       },
       {
         show:
@@ -386,7 +392,7 @@ const OrderDetailsComponent = () => {
                   changeOrderStatus(OrderExecutionStatusEnum.ACTIVE, note),
                 { optionalNote: true }
               )
-            : setReactivateModalText(t('restore-confirm')),
+            : setExpectedDateRequest('restore'),
       },
       {
         show:
@@ -537,69 +543,76 @@ const OrderDetailsComponent = () => {
           )}
         </div>
       </div>
-      {(isCanceled || isPaused) && nonActiveBanner}
-      <Divider />
-      {stepper}
-      {isMobile ? (
-        <Select
-          className="order-details__tab-select"
-          value={value}
-          onChange={handleSelectChange}
-          size="small"
-          fullWidth
-        >
-          {tabOptions.map((option) => (
-            <MenuItem key={option.index} value={option.index}>
-              {option.label}
-            </MenuItem>
-          ))}
-        </Select>
-      ) : (
-        <Box className="order-details__tabs-box">
-          <Tabs
-            className="order-details__tabs-box__tabs"
-            value={value}
-            onChange={handleChange}
-            aria-label="basic tabs example"
+      <div className="order-details__content" tabIndex={0}>
+        {(isCanceled || isPaused) && nonActiveBanner}
+        {stepper}
+        {isMobile ? (
+          <Select
+            className="order-details__tab-select"
+            value={activeTab}
+            onChange={handleSelectChange}
+            size="small"
+            fullWidth
           >
-            <Tab label={t('information')} />
-            <Tab label={t('change-history')} />
-            {privileges.canAddPayment && <Tab label={t('payments')} />}
-            <Tab label={t('contact-info')} />
-          </Tabs>
-        </Box>
-      )}
-      <CustomTabPanel value={value} index={0}>
-        {shouldShowForm ? (
-          <OrderInfoForm />
+            {tabOptions.map((option) => (
+              <MenuItem key={option.index} value={option.index}>
+                {option.label}
+              </MenuItem>
+            ))}
+          </Select>
         ) : (
-          <OrderInfoOverview selectedOrder={selectedOrder} />
+          <Box className="order-details__tabs-box">
+            <Tabs
+              className="order-details__tabs-box__tabs"
+              value={activeTab}
+              onChange={handleChange}
+              aria-label="basic tabs example"
+            >
+              {tabOptions.map((option) => (
+                <Tab
+                  key={option.index}
+                  value={option.index}
+                  label={option.label}
+                />
+              ))}
+            </Tabs>
+          </Box>
         )}
-      </CustomTabPanel>
-      <CustomTabPanel value={value} index={1}>
-        <ChangeHistoryComponent
-          orderId={selectedOrder.id}
-          statusHistory={selectedOrder.statusHistory}
-        />
-      </CustomTabPanel>
-      {privileges.canAddPayment && (
-        <CustomTabPanel value={value} index={2}>
-          <OrderPayments
+        <CustomTabPanel value={activeTab} index={ORDER_TAB.INFORMATION}>
+          {shouldShowForm ? (
+            <OrderInfoForm />
+          ) : (
+            <OrderInfoOverview selectedOrder={selectedOrder} />
+          )}
+        </CustomTabPanel>
+        <CustomTabPanel value={activeTab} index={ORDER_TAB.HISTORY}>
+          <ChangeHistoryComponent
             orderId={selectedOrder.id}
-            payments={selectedOrder.payments}
-            isAddingDisabled={
-              selectedOrder.executionStatus !== OrderExecutionStatusEnum.ACTIVE
-            }
+            statusHistory={selectedOrder.statusHistory}
           />
         </CustomTabPanel>
-      )}
-      <CustomTabPanel value={value} index={3}>
-        {shouldShowForm ? (
-          <ContactInfoForm initialContactInfo={selectedOrder.contactInfo} />
-        ) : (
-          <ContactInfo contactInfo={selectedOrder.contactInfo} />
+        {privileges.canAddPayment && (
+          <CustomTabPanel value={activeTab} index={ORDER_TAB.PAYMENTS}>
+            <OrderPayments
+              orderId={selectedOrder.id}
+              payments={selectedOrder.payments}
+              isAddingDisabled={
+                selectedOrder.executionStatus !==
+                OrderExecutionStatusEnum.ACTIVE
+              }
+            />
+          </CustomTabPanel>
         )}
-      </CustomTabPanel>
+        {isAdmin && (
+          <CustomTabPanel value={activeTab} index={ORDER_TAB.CONTACT}>
+            {shouldShowForm ? (
+              <ContactInfoForm initialContactInfo={selectedOrder.contactInfo} />
+            ) : (
+              <ContactInfo contactInfo={selectedOrder.contactInfo} />
+            )}
+          </CustomTabPanel>
+        )}
+      </div>
       {isStatusModalOpen && (
         <StatusChangeModal
           orderId={selectedOrder.id}
@@ -609,9 +622,9 @@ const OrderDetailsComponent = () => {
         />
       )}
       <ConfirmModal {...confirmModalProps} />
-      {reactivateModalText !== null && (
+      {expectedDateRequest !== null && (
         <ReactivateModal
-          text={reactivateModalText}
+          text={t(EXPECTED_DATE_TEXT_KEYS[expectedDateRequest])}
           onConfirm={(plannedEndingDate) =>
             changeOrderStatus(
               OrderExecutionStatusEnum.ACTIVE,
@@ -619,7 +632,7 @@ const OrderDetailsComponent = () => {
               plannedEndingDate
             )
           }
-          onCancel={() => setReactivateModalText(null)}
+          onCancel={() => setExpectedDateRequest(null)}
         />
       )}
       {isCombineModalOpen && selectedOrder && (

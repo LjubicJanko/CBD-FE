@@ -14,7 +14,6 @@ export const Container = styled.div`
 
   grid-template-areas:
     'filter total search create'
-    'deadline deadline active-filters active-filters'
     'pagination pagination active-filters active-filters';
 
   row-gap: 20px;
@@ -23,7 +22,6 @@ export const Container = styled.div`
     row-gap: 12px;
     grid-template-areas:
       'filter . search create'
-      'deadline . active-filters active-filters'
       'pagination . active-filters active-filters';
     grid-template-columns:
       ${ORDERS_LIST_WIDTH}px ${DASHBOARD_COLUMN_GAP}px minmax(0, 1fr)
@@ -35,7 +33,6 @@ export const Container = styled.div`
     grid-template-areas:
       'filter total'
       'search create'
-      'deadline deadline'
       'pagination active-filters';
     grid-template-columns: 1fr 1fr;
     column-gap: 16px;
@@ -45,7 +42,6 @@ export const Container = styled.div`
   ${mobile(css`
     grid-template-areas:
       'filter create'
-      'deadline deadline'
       'active-filters active-filters'
       'search search'
       'pagination pagination'
@@ -137,34 +133,6 @@ export const Container = styled.div`
       }
     }
 
-    &__deadline {
-      grid-area: deadline;
-      justify-self: start;
-
-      border: 2px solid ${theme.PRIMARY_2};
-      border-radius: 20px;
-      color: ${theme.PRIMARY_2};
-      text-transform: none;
-
-      ${mobile(css`
-        width: 100%;
-      `)}
-
-      &[aria-pressed='true'] {
-        background-color: ${theme.PRIMARY_2};
-        color: ${theme.PRIMARY_1};
-      }
-
-      &[aria-pressed='true']:hover {
-        background-color: ${theme.PRIMARY_2_HOVER};
-      }
-
-      &.Mui-disabled {
-        border-color: ${theme.SECONDARY_2};
-        color: ${theme.SECONDARY_2};
-      }
-    }
-
     &__pagination {
       grid-area: pagination;
 
@@ -178,8 +146,12 @@ export const Container = styled.div`
       `)}
 
       ${desktop(css`
-        justify-content: center;
+        justify-content: flex-start;
         min-width: 0;
+
+        .MuiPagination-ul {
+          margin-left: -3px;
+        }
       `)}
 
       &__per-page {

@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useContext, useEffect } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { orderService } from '../../api';
 import privateClient from '../../api/privateClient';
 import { FetchPaginatedProps } from '../../api/services/orders';
@@ -79,13 +79,6 @@ const goToPage = async (
 };
 
 const search = () => new URLSearchParams(window.location.search);
-
-beforeEach(() => {
-    vi.spyOn(orderService, 'getDeadlineCounts').mockResolvedValue({
-        late: 0,
-        atRisk: 0,
-    });
-});
 
 describe('Active orders management: include paused orders filter', () => {
     it('Paused orders are included by default in the Active view', async () => {
@@ -389,7 +382,7 @@ describe('Dashboard max content width: dashboard header', () => {
         );
         expect(desktopGrid['column-gap']).toBe('0');
         expect(desktopGrid['grid-template-areas']).toBe(
-            "'filter . search create' 'deadline . active-filters active-filters' 'pagination . active-filters active-filters'"
+            "'filter . search create' 'pagination . active-filters active-filters'"
         );
     });
 
@@ -404,7 +397,19 @@ describe('Dashboard max content width: dashboard header', () => {
         ).toEqual({ 'grid-area': 'filter', 'justify-self': 'end' });
         expect(
             declarationsFor('.dashboard-header__pagination', MEDIA.desktop)
-        ).toMatchObject({ 'justify-content': 'center', 'min-width': '0' });
+        ).toMatchObject({
+            'justify-content': 'flex-start',
+            'min-width': '0',
+        });
+        expect(
+            declarationsFor('.dashboard-header__pagination', MEDIA.mobile)
+        ).toMatchObject({ 'justify-content': 'center' });
+        expect(
+            declarationsFor(
+                '.dashboard-header__pagination .MuiPagination-ul',
+                MEDIA.desktop
+            )['margin-left']
+        ).toBe('-3px');
         expect(
             declarationsFor('.dashboard-header__pagination')['flex-wrap']
         ).toBe('wrap');
@@ -444,13 +449,13 @@ describe('Dashboard max content width: dashboard header', () => {
         ).not.toBeInTheDocument();
     });
 
-    it('Tablet and mobile layouts give the deadline toggle its own row', () => {
+    it('Tablet and mobile layouts have no empty header row', () => {
         const { container } = renderHeader();
         const header = container.querySelector('.dashboard-header')!;
 
         expect(declarationsOfElement(header, MEDIA.tablet)).toEqual({
             'grid-template-areas':
-                "'filter total' 'search create' 'deadline deadline' 'pagination active-filters'",
+                "'filter total' 'search create' 'pagination active-filters'",
             'grid-template-columns': '1fr 1fr',
             '-webkit-column-gap': '16px',
             'column-gap': '16px',
@@ -458,7 +463,7 @@ describe('Dashboard max content width: dashboard header', () => {
         });
         expect(declarationsOfElement(header, MEDIA.mobile)).toEqual({
             'grid-template-areas':
-                "'filter create' 'deadline deadline' 'active-filters active-filters' 'search search' 'pagination pagination' 'total total'",
+                "'filter create' 'active-filters active-filters' 'search search' 'pagination pagination' 'total total'",
         });
         expect(
             declarationsFor('.dashboard-header__create--btn', MEDIA.mobile)
@@ -485,7 +490,6 @@ describe('Dashboard max content width: dashboard header', () => {
             'dashboard-header__total',
             'dashboard-header__search',
             'dashboard-header__create',
-            'dashboard-header__deadline',
             'dashboard-header__pagination',
             'dashboard-header__active-filters',
         ]);

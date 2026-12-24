@@ -1,6 +1,5 @@
 import { createContext, Dispatch, SetStateAction } from 'react';
 import {
-  DeadlineCounts,
   Order,
   OrderMutationResponse,
   OrderOverview,
@@ -19,7 +18,6 @@ interface OrdersContext {
   perPage: number;
   total: number;
   totalElements: number;
-  deadlineCounts: DeadlineCounts;
   isLoading: boolean;
   selectedOrder: Order | null;
   selectedOrderError: SelectedOrderError | null;
@@ -46,7 +44,6 @@ export default createContext<OrdersContext>({
   perPage: DEFAULT_ORDERS_PER_PAGE,
   total: 0,
   totalElements: 0,
-  deadlineCounts: { late: 0, atRisk: 0 },
   isLoading: false,
   selectedOrder: null,
   selectedOrderError: null,

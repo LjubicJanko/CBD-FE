@@ -529,6 +529,7 @@
     "regular": "redovnih",
     "extensions": "dorada",
     "select-extension": "Izaberi doradu",
+    "select-order-hint": "Izaberi porudžbinu sa liste",
     "combine-extensions": "Objedini dorade",
     "no-extensions-available": "Nema dostupnih dorada za kombinovanje",
     "use-all": "Koristi sve",

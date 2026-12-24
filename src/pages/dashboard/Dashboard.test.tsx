@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { orderService } from '../../api';
 import OrdersProvider from '../../store/OrdersProvider/Orders.provider';
 import { buildOrder, buildPage } from '../../test/orderFixtures';
@@ -32,13 +32,6 @@ const renderDashboardPage = () => {
     );
 };
 
-beforeEach(() => {
-    vi.spyOn(orderService, 'getDeadlineCounts').mockResolvedValue({
-        late: 0,
-        atRisk: 0,
-    });
-});
-
 describe('Dashboard max content width: dashboard body', () => {
     it('The list column is as wide as an order card and the gap is 64px', () => {
         expect(ORDERS_LIST_WIDTH).toBe(380);
@@ -68,6 +61,9 @@ describe('Dashboard max content width: dashboard body', () => {
         expect(declarationsFor('.details', MEDIA.desktop)['grid-area']).toBe(
             'details'
         );
+        expect(
+            declarationsFor('.empty-details', MEDIA.desktop)['grid-area']
+        ).toBe('details');
         expect(declarationsOfElement(card).width).toBe(
             `${ORDERS_LIST_WIDTH}px`
         );

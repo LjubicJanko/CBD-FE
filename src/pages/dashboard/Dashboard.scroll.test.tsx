@@ -1,5 +1,6 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import i18n from 'i18next';
 import { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -13,7 +14,8 @@ import {
     declarationsFor,
     serverRenderedCss,
 } from '../../test/styleRules';
-import theme from '../../styles/theme';
+import rs from '../../../public/locales/rs/translation.json';
+import theme, { accentAlpha } from '../../styles/theme';
 import { OrderOverview } from '../../types/Order';
 import { privileges } from '../../util/util';
 import DashboardPage from './Dashboard.page';
@@ -114,6 +116,8 @@ const element = (selector: string) =>
     document.querySelector<HTMLElement>(selector)!;
 const pane = () => element('.orders-pane');
 const details = () => element('.details');
+const scrollArea = () => element('.order-details__content');
+const placeholder = () => element('.empty-details');
 
 const card = (name: string) =>
     within(pane()).findByText(name, { selector: 'h2' });
@@ -185,10 +189,6 @@ const lockCss = async () => {
 
 beforeEach(async () => {
     vi.stubGlobal('ResizeObserver', NoopResizeObserver);
-    vi.spyOn(orderService, 'getDeadlineCounts').mockResolvedValue({
-        late: 1,
-        atRisk: 0,
-    });
     vi.spyOn(orderService, 'getPayments').mockResolvedValue([]);
     scrollable(document.body);
     await setWidth(1280);
@@ -234,15 +234,27 @@ describe('Dashboard scrolling and layout: desktop', () => {
         expect(pane()).not.toContainElement(details());
     });
 
-    it('tall details scroll on their own', async () => {
+    it('the details panel fills the pane and only its content scrolls', async () => {
         const { user } = renderDashboard();
         await user.click(await card('Alpha'));
         await detailsOf('TRACK-1');
 
-        expect(declarationsFor('.details', MEDIA.desktop)).toMatchObject({
-            'max-height': 'calc(100% - 16px)',
-            'overflow-y': 'auto',
+        expect(declarationsFor('.details', MEDIA.desktop).height).toBe(
+            'calc(100% - 16px)'
+        );
+        expect(declarationsFor('.details')).toMatchObject({
+            'margin-bottom': '16px',
+            overflow: 'hidden',
         });
+        expect(declarationsFor('.order-details__content')).toMatchObject({
+            flex: '1',
+            'min-height': '0',
+            'overflow-y': 'auto',
+            'scrollbar-color': `${theme.PRIMARY_1} transparent`,
+        });
+        expect(
+            declarationsFor('.order-details__content > *')['flex-shrink']
+        ).toBe('0');
     });
 
     it('gaps in the header and details panel are tightened', async () => {
@@ -304,6 +316,20 @@ describe('Dashboard scrolling and layout: desktop', () => {
         expect(element('#modal-root')).not.toBeEmptyDOMElement();
     });
 
+    it('another order opens on the information tab', async () => {
+        const { user } = renderDashboard();
+        await user.click(await card('Alpha'));
+        await detailsOf('TRACK-1');
+        await user.click(screen.getByRole('tab', { name: 'Payments' }));
+
+        await user.click(await card('Bravo'));
+        await detailsOf('TRACK-2');
+
+        expect(
+            screen.getByRole('tab', { name: 'Information' })
+        ).toHaveAttribute('aria-selected', 'true');
+    });
+
     it('unsaved edits are discarded when switching orders', async () => {
         const { user } = renderDashboard();
         await user.click(await card('Alpha'));
@@ -330,7 +356,10 @@ describe('Dashboard scrolling and layout: phones and tablets', () => {
             position: 'fixed',
             inset: '80px 0 0',
             'z-index': '900',
+        });
+        expect(declarationsFor('.order-details__content')).toMatchObject({
             'overflow-y': 'auto',
+            'overscroll-behavior': 'contain',
         });
     });
 
@@ -377,48 +406,33 @@ describe('Dashboard scrolling and layout: phones and tablets', () => {
 });
 
 describe('Dashboard scrolling and layout: details scroll position', () => {
-    it.each(['1024px or wider', 'narrower than 1024px'])(
-        'the header row stays pinned (%s)',
-        async (size) => {
-            await setWidth(size.startsWith('narrower') ? 390 : 1280);
+    it.each([390, 1280])(
+        'the header row is outside the scroll area at %i pixels',
+        async (width) => {
+            await setWidth(width);
             const { user } = renderDashboard();
             await user.click(await card('Alpha'));
             await detailsOf('TRACK-1');
 
-            expect(
-                declarationsFor('.details .order-details__header')
-            ).toMatchObject({
-                position: 'sticky',
-                top: '-16px',
-                'background-color': theme.SECONDARY_2,
-            });
+            const header = element('.order-details__header');
+            expect(scrollArea()).not.toContainElement(header);
+            expect(header.nextElementSibling).toBe(scrollArea());
+            expect(scrollArea()).toContainElement(element('[role="tabpanel"]'));
+            for (const media of [null, MEDIA.tablet, MEDIA.desktop]) {
+                expect(
+                    declarationsFor('.order-details__header', media).position
+                ).toBeUndefined();
+                expect(
+                    declarationsFor('.details', media)['scroll-padding-top']
+                ).toBeUndefined();
+                expect(
+                    declarationsFor('.order-details__header button', media)[
+                        'scroll-margin-top'
+                    ]
+                ).toBeUndefined();
+            }
         }
     );
-
-    it('focused fields are scrolled clear of the pinned header row', async () => {
-        const { user } = renderDashboard();
-        await user.click(await card('Alpha'));
-        await detailsOf('TRACK-1');
-
-        expect(declarationsFor('.details')['scroll-padding-top']).toBe('64px');
-        expect(
-            declarationsFor('.details', MEDIA.tablet)['scroll-padding-top']
-        ).toBe('104px');
-    });
-
-    it('focusing a pinned header button does not move the details', async () => {
-        const { user } = renderDashboard();
-        await user.click(await card('Alpha'));
-        await detailsOf('TRACK-1');
-
-        const headerButton = '.order-details__header button';
-        expect(declarationsFor(headerButton)['scroll-margin-top']).toBe(
-            '-64px'
-        );
-        expect(
-            declarationsFor(headerButton, MEDIA.tablet)['scroll-margin-top']
-        ).toBe('-104px');
-    });
 
     it('focused payment row buttons are scrolled clear of the add bar', async () => {
         const { user } = renderDashboard();
@@ -436,14 +450,14 @@ describe('Dashboard scrolling and layout: details scroll position', () => {
         const { user } = renderDashboard();
         await user.click(await card('Alpha'));
         await detailsOf('TRACK-1');
-        const previous = details();
+        const previous = scrollArea();
         scrollable(previous, 300);
 
         await user.click(await card('Bravo'));
         await detailsOf('TRACK-2');
 
-        expect(details()).not.toBe(previous);
-        expect(details().scrollTop).toBe(0);
+        expect(scrollArea()).not.toBe(previous);
+        expect(scrollArea().scrollTop).toBe(0);
     });
 
     it.each(['probe-save', 'probe-payment', 'probe-refresh'])(
@@ -452,14 +466,14 @@ describe('Dashboard scrolling and layout: details scroll position', () => {
             const { user } = renderDashboard();
             await user.click(await card('Alpha'));
             await detailsOf('TRACK-1');
-            const previous = details();
+            const previous = scrollArea();
             scrollable(previous, 300);
 
             await user.click(screen.getByRole('button', { name: update }));
             await nextFrames();
 
-            expect(details()).toBe(previous);
-            expect(details().scrollTop).toBe(300);
+            expect(scrollArea()).toBe(previous);
+            expect(scrollArea().scrollTop).toBe(300);
         }
     );
 
@@ -477,17 +491,18 @@ describe('Dashboard scrolling and layout: details scroll position', () => {
         expect(screen.getByLabelText('Order name')).toHaveValue('Alpha edited');
     });
 
-    it('the payments add button has an opaque bar at the panel edge', async () => {
+    it('the payments add bar is opaque and flush with the scroll area', async () => {
         const { user } = renderDashboard();
         await user.click(await card('Alpha'));
         await detailsOf('TRACK-1');
 
+        expect(declarationsFor('.order-payments__actions').bottom).toBe('0');
         expect(
             declarationsFor('.details .order-payments__actions')
-        ).toMatchObject({
-            bottom: '-16px',
-            'background-color': theme.SECONDARY_2,
-        });
+        ).toMatchObject({ 'background-color': theme.SECONDARY_2 });
+        expect(
+            declarationsFor('.details .order-payments__actions').bottom
+        ).toBeUndefined();
     });
 });
 
@@ -512,15 +527,6 @@ describe('Dashboard scrolling and layout: list scroll position', () => {
         ['filter', () => changeUrl('?DESIGN=true')],
         ['sort', () => changeUrl('?sort=asc')],
         ['search', () => changeUrl('?search-term=alpha')],
-        [
-            'late view',
-            (user) =>
-                user.click(
-                    screen.getByRole('button', {
-                        name: 'Late: 1 · Due soon: 0',
-                    })
-                ),
-        ],
     ])(
         'the list returns to the top when the %s changes',
         async (_control, change) => {
@@ -802,19 +808,41 @@ describe('Dashboard scrolling and layout: notification links', () => {
 
 describe('Dashboard scrolling and layout: keyboard, empty and failures', () => {
     it.each([
-        ['orders column', '.orders-pane'],
-        ['details panel', '.details'],
-    ])('the %s is focusable with a visible ring', async (_area, selector) => {
+        ['orders column', '.orders-pane', accentAlpha(0.6)],
+        ['details scroll area', '.order-details__content', theme.PRIMARY_1],
+    ])(
+        'the %s is focusable with a keyboard-only ring',
+        async (_area, selector, color) => {
+            const { user } = renderDashboard();
+            await user.click(await card('Alpha'));
+            await detailsOf('TRACK-1');
+
+            element(selector).focus();
+
+            expect(element(selector)).toHaveFocus();
+            expect(
+                declarationsFor(`${selector}:focus-visible`).outline.replace(
+                    /\s/g,
+                    ''
+                )
+            ).toBe(`2px solid ${color}`.replace(/\s/g, ''));
+            expect(declarationsFor(`${selector}:focus`)).toEqual({});
+        }
+    );
+
+    it('the ring of the orders column has rounded corners', async () => {
+        renderDashboard();
+        await card('Alpha');
+
+        expect(declarationsFor('.orders-pane')['border-radius']).toBe('20px');
+    });
+
+    it('the details panel itself is not a tab stop', async () => {
         const { user } = renderDashboard();
         await user.click(await card('Alpha'));
         await detailsOf('TRACK-1');
 
-        element(selector).focus();
-
-        expect(element(selector)).toHaveFocus();
-        expect(declarationsFor(`${selector}:focus-visible`).outline).toContain(
-            '2px solid'
-        );
+        expect(details()).not.toHaveAttribute('tabindex');
     });
 
     it('the empty state is shown in the orders column', async () => {
@@ -843,5 +871,117 @@ describe('Dashboard scrolling and layout: keyboard, empty and failures', () => {
         );
         expect(details()).toBeNull();
         expect(pageIsLocked()).toBe(false);
+        expect(placeholder()).toBeInTheDocument();
+    });
+});
+
+describe('Dashboard details placeholder', () => {
+    it.each([
+        ['en', 'Select an order from the list'],
+        ['rs', 'Izaberi porudžbinu sa liste'],
+    ])('hints in %s that an order can be selected', async (language, text) => {
+        i18n.addResourceBundle('rs', 'translation', rs);
+        await i18n.changeLanguage(language);
+        onTestFinished(async () => {
+            await i18n.changeLanguage('en');
+        });
+        renderDashboard();
+        await card('Alpha');
+
+        expect(within(placeholder()).getByText(text)).toBeInTheDocument();
+        expect(
+            within(placeholder()).getByTestId('TouchAppOutlinedIcon')
+        ).toBeInTheDocument();
+        expect(placeholder()).not.toHaveAttribute('tabindex');
+        expect(placeholder()).not.toHaveClass('details');
+    });
+
+    it('is a dashed panel as tall as the details, only from 1024px', async () => {
+        renderDashboard();
+        await card('Alpha');
+
+        expect(declarationsFor('.empty-details')).toEqual({ display: 'none' });
+        expect(declarationsFor('.empty-details', MEDIA.desktop)).toMatchObject({
+            'grid-area': 'details',
+            display: 'flex',
+            height: declarationsFor('.details', MEDIA.desktop).height,
+            border: `2px dashed ${theme.SECONDARY_3}`,
+        });
+    });
+
+    it.each(['still loading', 'failed'])(
+        'stays without a hint while the first list request is %s',
+        async (state) => {
+            vi.spyOn(console, 'error').mockImplementation(() => {});
+            let finishList = () => {};
+            const listReady = new Promise<void>((resolve) => {
+                finishList = resolve;
+            }).then(() => Promise.reject(new Error('boom')));
+            renderDashboard({ listReady });
+            if (state === 'failed') await act(async () => finishList());
+
+            expect(placeholder()).toBeInTheDocument();
+            expect(placeholder()).toBeEmptyDOMElement();
+        }
+    );
+
+    it('hints for a list with a single order', async () => {
+        renderDashboard({ data: [first] });
+        await card('Alpha');
+
+        expect(
+            within(placeholder()).getByText('Select an order from the list')
+        ).toBeInTheDocument();
+    });
+
+    it('keeps the frame and hides the hint for an empty list', async () => {
+        renderDashboard({ data: [] });
+        await within(pane()).findByAltText('no-content');
+
+        expect(placeholder()).toBeEmptyDOMElement();
+    });
+
+    it.each(['closes the order', 'deletes the order', 'changes the page'])(
+        'returns when the user %s',
+        async (action) => {
+            vi.spyOn(orderService, 'deleteOrder').mockResolvedValue(
+                undefined as never
+            );
+            const { user } = renderDashboard();
+            await user.click(await card('Alpha'));
+            await detailsOf('TRACK-1');
+            expect(placeholder()).toBeNull();
+
+            if (action === 'closes the order') {
+                await user.click(element('.order-details__header__close-btn'));
+            } else if (action === 'deletes the order') {
+                await user.click(
+                    screen.getByRole('button', { name: 'Delete' })
+                );
+                await user.click(
+                    screen.getByRole('button', { name: 'Confirm' })
+                );
+            } else {
+                await user.click(
+                    screen.getByRole('button', { name: 'Go to page 2' })
+                );
+            }
+
+            await waitFor(() => expect(details()).toBeNull());
+            expect(placeholder()).toBeInTheDocument();
+        }
+    );
+
+    it('a late order keeps its marker on the card', async () => {
+        renderDashboard({
+            data: [buildOrder({ ...first, deadlineStatus: 'LATE' })],
+        });
+        await card('Alpha');
+
+        expect(
+            within(pane()).getByRole('img', {
+                name: 'Past the expected completion date',
+            })
+        ).toBeInTheDocument();
     });
 });
