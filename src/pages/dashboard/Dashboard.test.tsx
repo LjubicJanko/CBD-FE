@@ -13,7 +13,6 @@ import { OrderOverview } from '../../types/Order';
 import { DASHBOARD_COLUMN_GAP, ORDERS_LIST_WIDTH } from '../../util/layout';
 import DashboardPage from './Dashboard.page';
 
-// jsdom has no ResizeObserver; order cards observe their own size.
 class NoopResizeObserver {
     observe() {}
     unobserve() {}
@@ -83,7 +82,7 @@ describe('Dashboard max content width: dashboard body', () => {
         expect(search['max-width']).toBe('400px');
     });
 
-    it('Tablet and mobile dashboard body layouts are unchanged', async () => {
+    it('Tablet and mobile stack the dashboard body under a full-screen details overlay', async () => {
         renderDashboardPage();
         await screen.findByText('Jerseys');
 
@@ -95,10 +94,10 @@ describe('Dashboard max content width: dashboard body', () => {
         expect(
             declarationsFor('.dashboard-page__body', MEDIA.tablet)
         ).toMatchObject({ 'flex-direction': 'column', gap: '64px' });
-        expect(declarationsFor('.details', MEDIA.tablet)).toEqual({
-            position: 'absolute',
-            left: '0',
-            top: '80px',
+        expect(declarationsFor('.details', MEDIA.tablet)).toMatchObject({
+            position: 'fixed',
+            inset: '80px 0 0',
+            'z-index': '900',
         });
         expect(declarationsFor('.search', MEDIA.tablet)).toEqual({
             width: '100%',

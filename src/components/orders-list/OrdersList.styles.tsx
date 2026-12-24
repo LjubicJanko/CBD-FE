@@ -2,7 +2,6 @@ import styled, { css } from 'styled-components';
 import { mobile, tablet } from '../../util/breakpoints';
 
 export const OrdersListContainer = styled.div`
-  grid-area: orders;
   display: flex;
   flex-direction: column;
   gap: 32px;

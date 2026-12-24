@@ -1,7 +1,32 @@
-import styled, { css } from 'styled-components';
+import styled, { createGlobalStyle, css } from 'styled-components';
 import { desktop, mobile, tablet } from '../../util/breakpoints';
 import theme from '../../styles/theme';
-import { DASHBOARD_COLUMN_GAP, ORDERS_LIST_WIDTH } from '../../util/layout';
+import {
+    APP_HEADER_HEIGHT,
+    DASHBOARD_COLUMN_GAP,
+    ORDERS_LIST_WIDTH,
+} from '../../util/layout';
+
+const DETAILS_PADDING = 16;
+const DETAILS_HEADER_HEIGHT = 64;
+const DETAILS_WRAPPED_HEADER_HEIGHT = 104;
+const PAYMENTS_BAR_HEIGHT = 56;
+
+const scrollAreaFocusRing = css`
+  &:focus-visible {
+    outline: 2px solid ${theme.SECONDARY_1};
+    outline-offset: -2px;
+  }
+`;
+
+export const PageScrollLock = createGlobalStyle`
+  ${tablet(css`
+    :root,
+    :root body {
+      overflow: hidden !important;
+    }
+  `)}
+`;
 
 export const DashboardContainer = styled.div`
   width: 100%;
@@ -17,6 +42,13 @@ export const DashboardContainer = styled.div`
 
     ${mobile(css`
       padding: 16px;
+    `)}
+
+    ${desktop(css`
+      height: calc(100dvh - 100px);
+      padding-top: 0;
+      padding-bottom: 0;
+      gap: 16px;
     `)}
 
     .loader-wrapper {
@@ -64,26 +96,73 @@ export const DashboardContainer = styled.div`
       padding: 8px;
     }
 
-    .details {
-      ${tablet(css`
-        position: absolute;
-        left: 0;
-        top: 80px;
+    .orders-pane {
+      ${scrollAreaFocusRing}
+      ${desktop(css`
+        grid-area: orders;
+        height: 100%;
+        overflow-y: auto;
+        margin: 0 -24px 0 -8px;
+        padding: 4px 8px 16px;
       `)}
+    }
+
+    .details {
+      ${scrollAreaFocusRing}
       background-color: ${theme.SECONDARY_2};
       border-radius: 20px;
       border: 2px solid ${theme.PRIMARY_2};
       width: 100%;
 
       box-shadow: 0 4px 8px 0 ${theme.SHADOW};
-      padding: 16px;
-      padding-bottom: 16px;
+      padding: ${DETAILS_PADDING}px;
       height: fit-content;
       margin-bottom: 16px;
+      scroll-padding-top: ${DETAILS_HEADER_HEIGHT}px;
 
       ${desktop(css`
         grid-area: details;
+        max-height: calc(100% - 16px);
+        overflow-y: auto;
       `)}
+
+      ${tablet(css`
+        position: fixed;
+        inset: ${APP_HEADER_HEIGHT}px 0 0;
+        z-index: 900;
+        height: auto;
+        margin: 0;
+        border-radius: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scroll-padding-top: ${DETAILS_WRAPPED_HEADER_HEIGHT}px;
+      `)}
+
+      .order-details__header {
+        position: sticky;
+        top: -${DETAILS_PADDING}px;
+        z-index: 2;
+        margin: -${DETAILS_PADDING}px -${DETAILS_PADDING}px 0;
+        padding: ${DETAILS_PADDING}px;
+        background-color: ${theme.SECONDARY_2};
+
+        button {
+          scroll-margin-top: -${DETAILS_HEADER_HEIGHT}px;
+          ${tablet(css`
+            scroll-margin-top: -${DETAILS_WRAPPED_HEADER_HEIGHT}px;
+          `)}
+        }
+      }
+
+      .order-payments__table button {
+        scroll-margin-bottom: ${PAYMENTS_BAR_HEIGHT}px;
+      }
+
+      .order-payments__actions {
+        bottom: -${DETAILS_PADDING}px;
+        z-index: 1;
+        background-color: ${theme.SECONDARY_2};
+      }
     }
   }
 
@@ -101,14 +180,15 @@ export const DashboardContainer = styled.div`
         gap: 64px;
       `)}
 
-      /* Same columns as the dashboard header. The details column stays
-         reserved even when no order is selected. */
       ${desktop(css`
         display: grid;
         grid-template-areas: 'orders details';
         grid-template-columns: ${ORDERS_LIST_WIDTH}px minmax(0, 1fr);
         column-gap: ${DASHBOARD_COLUMN_GAP}px;
         align-items: start;
+        flex: 1;
+        min-height: 320px;
+        grid-template-rows: minmax(0, 1fr);
       `)}
     }
   }

@@ -1,5 +1,5 @@
 import styled, { css } from 'styled-components';
-import { mobile, tablet } from '../../util/breakpoints';
+import { desktop, mobile, tablet } from '../../util/breakpoints';
 import theme, { accentAlpha } from '../../styles/theme';
 
 export const OrderDetailsContainer = styled.div`
@@ -8,6 +8,17 @@ export const OrderDetailsContainer = styled.div`
   flex-direction: column;
   gap: 32px;
   background-color: ${theme.SECONDARY_2};
+
+  ${desktop(css`
+    gap: 16px;
+  `)}
+
+  [role='tabpanel'] > div {
+    ${desktop(css`
+      padding-top: 8px;
+      padding-bottom: 0;
+    `)}
+  }
 
   .order-details {
     display: flex;
