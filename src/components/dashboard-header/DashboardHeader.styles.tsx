@@ -20,6 +20,7 @@ export const Container = styled.div`
   row-gap: 20px;
 
   ${desktop(css`
+    row-gap: 12px;
     grid-template-areas:
       'filter . search create'
       'deadline . active-filters active-filters'

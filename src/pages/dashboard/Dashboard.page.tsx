@@ -8,10 +8,12 @@ import OrdersContext from '../../store/OrdersProvider/Orders.context';
 import * as Styled from './Dashboard.styles';
 import DashboardHeader from '../../components/dashboard-header/DashboardHeader.component';
 import { useOrderDeepLink } from '../../hooks/useOrderDeepLink';
+import { useOrdersPaneScroll } from '../../hooks/useOrdersPaneScroll';
 
 const DashboardPage = () => {
   const { selectedOrder, isLoading } = useContext(OrdersContext);
-  useOrderDeepLink();
+  const linkActivation = useOrderDeepLink();
+  const ordersPaneRef = useOrdersPaneScroll(linkActivation);
 
   return (
     <Styled.DashboardContainer className="dashboard-page">
@@ -22,13 +24,16 @@ const DashboardPage = () => {
         </div>
       )}
       <div className="dashboard-page__body">
-        <OrdersListComponent />
+        <div className="orders-pane" ref={ordersPaneRef} tabIndex={0}>
+          <OrdersListComponent />
+        </div>
         {selectedOrder && (
-          <div className="details">
-            <OrderDetailsComponent key={selectedOrder.id} />
+          <div className="details" key={selectedOrder.id} tabIndex={0}>
+            <OrderDetailsComponent />
           </div>
         )}
       </div>
+      {selectedOrder && <Styled.PageScrollLock />}
     </Styled.DashboardContainer>
   );
 };
