@@ -36,7 +36,7 @@ const postServices: PostServices[] = ['d', 'city', 'aks', 'post', 'bex'];
 export const ShippedInfoTooltip = ({ row, orderId }: ShippedInfoProps) => {
     const { t } = useTranslation();
     const { showSnackbar } = useSnackbar();
-    const { canEditData } = usePrivileges();
+    const { canMoveToShipped } = usePrivileges();
     const { selectedOrder, applyOrderResponse } = useContext(OrdersContext);
 
     const isDone = selectedOrder?.status === OrderStatusEnum.DONE;
@@ -120,7 +120,7 @@ export const ShippedInfoTooltip = ({ row, orderId }: ShippedInfoProps) => {
                                 </IconButton>
                             </span>
                         </div>
-                        {canEditData && !isDone && (
+                        {canMoveToShipped && !isDone && (
                             <div className="shipment-info__actions">
                                 <Button
                                     variant="contained"
