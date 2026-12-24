@@ -16,6 +16,7 @@ export const buildOrder = (overrides: Partial<Order> = {}): Order => ({
     postalService: '',
     postalCode: '',
     plannedEndingDate: '2026-12-10',
+    deadlineStatus: null,
     amountPaid: 0,
     amountLeftToPay: 200,
     payments: [],

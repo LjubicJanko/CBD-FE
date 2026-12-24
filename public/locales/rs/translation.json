@@ -595,6 +595,12 @@
     "show-all-history": "Prikaži svu istoriju",
     "include-archived-orders": "Uključi arhivirane porudžbine",
     "order-status": "Status porudžbine",
+    "deadline": {
+        "toggle": "Kasni: {{LATE}} · Uskoro ističe: {{AT_RISK}}",
+        "filter-chip": "Kasne ili uskoro ističu",
+        "late": "Prekoračen rok završetka",
+        "at-risk": "Rok za završetak uskoro ističe"
+    },
     "notifications": {
         "title": "Obaveštenja",
         "empty": "Nema obaveštenja.",
@@ -620,13 +626,17 @@
             "canceled": "{{ACTOR}} otkazuje porudžbinu {{ORDER}}",
             "archived": "{{ACTOR}} arhivira porudžbinu {{ORDER}}",
             "restored": "{{ACTOR}} vraća porudžbinu {{ORDER}}",
-            "extensions-combined": "{{ACTOR}} objedinjuje dorade u porudžbinu {{ORDER}}"
+            "extensions-combined": "{{ACTOR}} objedinjuje dorade u porudžbinu {{ORDER}}",
+            "deadline-at-risk": "Porudžbini {{ORDER}} uskoro ističe rok ({{DATE}})",
+            "deadline-late": "Porudžbina {{ORDER}} kasni (rok: {{DATE}})"
         },
         "type": {
             "EXTENSION_REQUESTED": "Zahtevi za doradu",
             "STATUS_CHANGED": "Promene statusa",
             "EXECUTION_STATUS_CHANGED": "Pauziranje, otkazivanje, arhiviranje i vraćanje",
-            "EXTENSIONS_COMBINED": "Objedinjene dorade"
+            "EXTENSIONS_COMBINED": "Objedinjene dorade",
+            "ORDER_AT_RISK": "Porudžbine kojima uskoro ističe rok",
+            "ORDER_LATE": "Porudžbine koje kasne"
         }
     }
 }

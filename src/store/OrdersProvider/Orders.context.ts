@@ -1,5 +1,10 @@
 import { createContext, Dispatch, SetStateAction } from 'react';
-import { Order, OrderMutationResponse, OrderOverview } from '../../types/Order';
+import {
+  DeadlineCounts,
+  Order,
+  OrderMutationResponse,
+  OrderOverview,
+} from '../../types/Order';
 import { UpdatePaymentsResponse } from '../../types/Payment';
 import { DEFAULT_ORDERS_PER_PAGE } from '../../util/constants';
 
@@ -14,10 +19,10 @@ interface OrdersContext {
   perPage: number;
   total: number;
   totalElements: number;
+  deadlineCounts: DeadlineCounts;
   isLoading: boolean;
   selectedOrder: Order | null;
   selectedOrderError: SelectedOrderError | null;
-  /** History row a deep link asked to reveal; cleared once shown. */
   linkedHistoryId: number | null;
   setLinkedHistoryId: Dispatch<SetStateAction<number | null>>;
   applyOrderResponse: (response: OrderMutationResponse) => void;
@@ -26,7 +31,6 @@ interface OrdersContext {
   refreshOrdersAfterStatusChange: () => Promise<void>;
   fetchSelectedOrderPayments: (orderId: number) => Promise<void>;
   setPage: React.Dispatch<React.SetStateAction<number>>;
-  /** Accepts only ORDERS_PER_PAGE_OPTIONS; persisted in localStorage. */
   setPerPage: (perPage: number) => void;
   setSelectedOrder: Dispatch<SetStateAction<Order | null>>;
   setSelectedOrderId: React.Dispatch<React.SetStateAction<number>>;
@@ -42,6 +46,7 @@ export default createContext<OrdersContext>({
   perPage: DEFAULT_ORDERS_PER_PAGE,
   total: 0,
   totalElements: 0,
+  deadlineCounts: { late: 0, atRisk: 0 },
   isLoading: false,
   selectedOrder: null,
   selectedOrderError: null,

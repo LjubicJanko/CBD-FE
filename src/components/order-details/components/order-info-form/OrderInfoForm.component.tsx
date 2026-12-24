@@ -42,6 +42,7 @@ const initialOrderData: Order = {
   postalService: '',
   postalCode: '',
   plannedEndingDate: dayjs().add(1, 'week').format('DD.MM.YYYY'),
+  deadlineStatus: null,
   amountLeftToPay: 0,
   legalEntity: false,
   acquisitionCost: 0,
@@ -51,6 +52,25 @@ const initialOrderData: Order = {
   pausingComment: '',
 };
 
+const buildOrderUpdatePayload = (
+  values: Order,
+  { isAdmin, isNoteVisible }: { isAdmin: boolean; isNoteVisible: boolean }
+): Order => {
+  const payload: Order = {
+    ...values,
+    acquisitionCost: Number(values.acquisitionCost),
+    salePrice: Number(values.salePrice),
+    plannedEndingDate: dayjs(values.plannedEndingDate).format('YYYY-MM-DD'),
+  };
+  delete payload.printFilesUrl;
+  delete payload.note;
+  delete payload.internalNote;
+
+  if (isNoteVisible) payload.note = values.note ?? '';
+  if (isAdmin) payload.internalNote = !!values.internalNote;
+  return payload;
+};
+
 const OrderInfoForm = () => {
   const { t } = useTranslation();
   const { selectedOrder, applyOrderResponse } = useContext(OrdersContext);
@@ -58,8 +78,6 @@ const OrderInfoForm = () => {
   const isAdmin = useIsCompanyAdmin();
   const canEditPrintFiles = useCanEditPrintFiles(selectedOrder);
 
-  // Admins always see the note; others only when the response carried a string
-  // (null/undefined means the note is hidden/internal).
   const isNoteVisible = isAdmin || typeof selectedOrder?.note === 'string';
 
   const validationSchema = Yup.object({
@@ -84,22 +102,9 @@ const OrderInfoForm = () => {
   const onSubmit = useCallback(
     async (values: Order, { resetForm }: FormikHelpers<Order>) => {
       try {
-        // Payload rules: admin sends note + internalNote; non-admin never sends
-        // internalNote and sends note only when it is visible (even if unchanged).
-        // printFilesUrl is edited through its own endpoint, never via PUT /orders/{id}.
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { note, internalNote, printFilesUrl, ...rest } = values;
-        const res: OrderMutationResponse = await orderService.updateOrder({
-          ...rest,
-          ...(isAdmin
-            ? { note: note ?? '', internalNote: !!internalNote }
-            : isNoteVisible && { note: note ?? '' }),
-          acquisitionCost: Number(values.acquisitionCost),
-          salePrice: Number(values.salePrice),
-          plannedEndingDate: dayjs(values.plannedEndingDate).format(
-            'YYYY-MM-DD'
-          ),
-        });
+        const res: OrderMutationResponse = await orderService.updateOrder(
+          buildOrderUpdatePayload(values, { isAdmin, isNoteVisible })
+        );
         applyOrderResponse(res);
         resetForm({
           values,

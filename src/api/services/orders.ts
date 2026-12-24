@@ -3,6 +3,7 @@ import { StatusData } from '../../components/modals/status-change/StatusChangeMo
 import {
   ContactInfoData,
   CreateOrder,
+  DeadlineCounts,
   GetAllPaginatedResponse,
   Order,
   OrderExecutionStatus,
@@ -22,6 +23,7 @@ export type FetchPaginatedProps = {
   statuses?: string[];
   priorities?: string[];
   executionStatuses?: string[];
+  deadlineOnly?: boolean;
   sortCriteria?: SortCriteriaType;
   sort?: SortType;
   page?: number;
@@ -95,28 +97,26 @@ const fetchPaginated = async (props: FetchPaginatedProps) =>
       paramsSerializer: (params) => {
         const searchParams = new URLSearchParams();
 
-        // Serialize statuses
         if (params.statuses) {
           params.statuses.forEach((status: string) =>
             searchParams.append('statuses', status)
           );
         }
 
-        // Serialize priorities
         if (params.priorities) {
           params.priorities.forEach((priority: string) =>
             searchParams.append('priorities', priority)
           );
         }
 
-        // Serialize executionStatuses
         if (params.executionStatuses) {
           params.executionStatuses.forEach((executionStatus: string) =>
             searchParams.append('executionStatuses', executionStatus)
           );
         }
 
-        // Serialize pagination params
+        if (props.deadlineOnly) searchParams.append('deadlineOnly', 'true');
+
         searchParams.append(
           'sortCriteria',
           (props.sortCriteria ?? 'expected-date').toString()
@@ -130,6 +130,11 @@ const fetchPaginated = async (props: FetchPaginatedProps) =>
       },
     })
     .then((res) => res.data as GetAllPaginatedResponse);
+
+const getDeadlineCounts = async () =>
+  privateClient
+    .get('/orders/deadlineCounts')
+    .then((res) => res.data as DeadlineCounts);
 
 const changeStatus = async (id?: number, statusData?: StatusData) => {
   const {
@@ -171,10 +176,6 @@ const createOrder = async (data: CreateOrder) =>
 const updateOrder = async (order: Order) =>
   privateClient.put(`/orders/${order.id}`, order).then((res) => res.data);
 
-/**
- * `plannedEndingDate` (YYYY-MM-DD) is required when reactivating a paused
- * order and must be left out for every other transition.
- */
 const changeExecutionStatus = async (
   id: number,
   executionStatus: OrderExecutionStatus,
@@ -222,7 +223,6 @@ const deletePayment = async (id: number, paymentId: number) =>
     .put(`/orders/deletePayment/${id}?paymentId=${paymentId}`)
     .then((res) => res.data);
 
-// order extension
 const createOrderExtension = async (tenantSlug: string, data: OrderExtensionReqDto) =>
   client.post(`/orderExtend/${tenantSlug}/create`, data).then((res) => res.data);
 
@@ -259,6 +259,7 @@ export default {
   editPayment,
   deletePayment,
   fetchPaginated,
+  getDeadlineCounts,
   createOrderExtension,
   editContactInfo,
   editExtension,

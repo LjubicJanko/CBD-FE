@@ -1,6 +1,7 @@
 import {
   PropsWithChildren,
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -8,14 +9,18 @@ import {
 } from 'react';
 import { orderService } from '../../api';
 import useQueryParams from '../../hooks/useQueryParams';
+import { useHasFeature } from '../../hooks/useFeatures';
 import { useIsCompanyAdmin } from '../../hooks/useRole';
+import { useStableOrderFilterParams } from '../../hooks/useStableOrderFilterParams';
 import {
+  DeadlineCounts,
   Order,
   OrderMutationResponse,
   OrderOverview,
   orderPriorityArray,
   orderStatusArray,
 } from '../../types/Order';
+import AuthContext from '../AuthProvider/Auth.context';
 import OrdersContext, { SelectedOrderError } from './Orders.context';
 import axios from 'axios';
 import {
@@ -23,6 +28,7 @@ import {
   ORDERS_PER_PAGE_OPTIONS,
   Q_PARAM,
 } from '../../util/constants';
+import { Feature } from '../../util/features';
 import localStorageService from '../../services/localStorage.service';
 import {
   SortCriteriaType,
@@ -30,18 +36,6 @@ import {
 } from '../../components/modals/filters/FiltersModal.component';
 import { UpdatePaymentsResponse } from '../../types/Payment';
 
-const FILTER_QUERY_KEYS: string[] = [
-  ...orderStatusArray,
-  ...orderPriorityArray,
-  Q_PARAM.EXECUTION_STATUS,
-  Q_PARAM.EXCLUDE_PAUSED,
-  Q_PARAM.SEARCH_TERM,
-  Q_PARAM.SORT_CRITERIA,
-  Q_PARAM.SORT,
-];
-
-// Mutation endpoints return payments (and, for non-admins, amountPaid) as null.
-// A null/undefined value means "not provided", so the known value is kept.
 const mergeOrderResponse = (
   previous:
     | Partial<
@@ -58,16 +52,12 @@ const mergeOrderResponse = (
     ...response,
     amountPaid: response.amountPaid ?? previous?.amountPaid ?? 0,
     payments: response.payments ?? previous?.payments,
-    // undefined keeps the previous value, null clears it.
     printFilesUrl:
       response.printFilesUrl === undefined
         ? previous?.printFilesUrl
         : response.printFilesUrl,
   };
-  // Non-admins take note/internalNote as-is: a null note means hidden.
   if (!isAdmin) return merged;
-  // Admins: null becomes "" / false, while fields that are absent entirely
-  // (undefined) must not overwrite the known values.
   return {
     ...merged,
     note:
@@ -79,8 +69,6 @@ const mergeOrderResponse = (
   };
 };
 
-// A stored page size that is missing, garbage or not one of the options falls
-// back to the default (the BE also rejects perPage outside 1..100).
 const getStoredPerPage = () => {
   const stored = Number(localStorageService.ordersPerPage);
   return ORDERS_PER_PAGE_OPTIONS.includes(stored)
@@ -95,7 +83,6 @@ const getExecutionStatuses = (params: Record<string, string>) => {
     case 'ARCHIVED':
       return ['ARCHIVED', 'CANCELED'];
     default:
-      // Active view: paused orders are included unless explicitly excluded.
       return Q_PARAM.EXCLUDE_PAUSED in params
         ? ['ACTIVE']
         : ['ACTIVE', 'PAUSED'];
@@ -106,26 +93,17 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
   const { children } = props;
   const { params: queryParams, setQParam } = useQueryParams();
   const isAdmin = useIsCompanyAdmin();
+  const { token } = useContext(AuthContext);
+  const hasOrdersFeature = useHasFeature(Feature.ORDERS);
+  const canLoadDeadlineCounts = !!token && hasOrdersFeature;
 
-  // Only the keys the list filters on: unrelated query params (for example the
-  // one-shot `orderId` deep link) must not recreate fetchOrders, which would
-  // refetch the list and reset it to the first page.
-  const filterParamsKey = useMemo(
-    () =>
-      JSON.stringify(
-        Object.entries(queryParams)
-          .filter(([key]) => FILTER_QUERY_KEYS.includes(key))
-          .sort(([a], [b]) => a.localeCompare(b))
-      ),
-    [queryParams]
-  );
-  const params = useMemo<Record<string, string>>(
-    () => Object.fromEntries(JSON.parse(filterParamsKey)),
-    [filterParamsKey]
-  );
+  const params = useStableOrderFilterParams(queryParams);
+  const isDeadlineView = params[Q_PARAM.DEADLINE] === 'true';
 
   const [orders, setOrders] = useState<OrderOverview[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isListLoading, setIsListLoading] = useState(true);
+  const [isSelectedOrderLoading, setIsSelectedOrderLoading] = useState(false);
+  const isLoading = isListLoading || isSelectedOrderLoading;
 
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [selectedOrderId, setSelectedOrderId] = useState<number>(-1);
@@ -137,13 +115,30 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
   const lastPageValueRef = useRef<number>(page);
   const [total, setTotal] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
+  const [deadlineCounts, setDeadlineCounts] = useState<DeadlineCounts>({
+    late: 0,
+    atRisk: 0,
+  });
   const [perPage, setPerPageState] = useState(getStoredPerPage);
 
-  // Guards against late responses overwriting newer state.
   const selectedOrderIdRef = useRef<number>(-1);
   const orderVersionRef = useRef(0);
   const paymentsVersionRef = useRef(0);
-  const lastFetchedTotalRef = useRef<number | null>(null);
+  const ordersRequestRef = useRef(0);
+  const deadlineCountsRequestRef = useRef(0);
+
+  const refreshDeadlineCounts = useCallback(async () => {
+    if (!canLoadDeadlineCounts) return;
+    deadlineCountsRequestRef.current += 1;
+    const request = deadlineCountsRequestRef.current;
+    try {
+      const counts = await orderService.getDeadlineCounts();
+      if (request === deadlineCountsRequestRef.current)
+        setDeadlineCounts(counts);
+    } catch (error) {
+      console.error(error);
+    }
+  }, [canLoadDeadlineCounts]);
 
   const mapOrderToOverview = useCallback((order: Order) => {
     const shippedHistoryStatus = order.statusHistory?.find(
@@ -188,8 +183,9 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
     (response: OrderMutationResponse) => {
       orderVersionRef.current += 1;
       mergeOrderIntoState(response, false);
+      refreshDeadlineCounts();
     },
-    [mergeOrderIntoState]
+    [mergeOrderIntoState, refreshDeadlineCounts]
   );
 
   const updatePaymentInOverview = useCallback(
@@ -237,14 +233,20 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
     );
   }, []);
 
-  const removeOrderInOverviewList = useCallback((orderToRemove: Order) => {
-    setOrders((old) => old.filter((order) => order.id !== orderToRemove.id));
-    setTotalElements((old) => old - 1);
-  }, []);
+  const removeOrderInOverviewList = useCallback(
+    (orderToRemove: Order) => {
+      setOrders((old) => old.filter((order) => order.id !== orderToRemove.id));
+      setTotalElements((old) => old - 1);
+      refreshDeadlineCounts();
+    },
+    [refreshDeadlineCounts]
+  );
 
-  const fetchOrders = useCallback(async () => {
-    setIsLoading(true);
-    lastFetchedTotalRef.current = null;
+  const loadOrders = useCallback(async () => {
+    ordersRequestRef.current += 1;
+    const request = ordersRequestRef.current;
+    const isSuperseded = () => request !== ordersRequestRef.current;
+    setIsListLoading(true);
     try {
       const isPageUnchanged = lastPageValueRef.current === page;
 
@@ -263,47 +265,55 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
         sortCriteria: params[Q_PARAM.SORT_CRITERIA] as SortCriteriaType,
         sort: params[Q_PARAM.SORT] as SortType,
         executionStatuses: getExecutionStatuses(params),
+        ...(isDeadlineView && { deadlineOnly: true }),
         page: isPageUnchanged ? 0 : page,
         perPage,
       });
+      if (isSuperseded()) return null;
       setPage(response.page);
       setTotal(response.total);
       setTotalElements(response.totalElements);
       setOrders(response.data);
       lastPageValueRef.current = response.page;
-      lastFetchedTotalRef.current = response.totalElements;
+      return response.totalElements;
     } catch (error) {
       console.error(error);
+      return null;
     } finally {
-      setIsLoading(false);
+      if (!isSuperseded()) {
+        setIsListLoading(false);
+        refreshDeadlineCounts();
+      }
     }
-  }, [page, params, perPage]);
+  }, [isDeadlineView, page, params, perPage, refreshDeadlineCounts]);
 
-  // Changing the page size refetches from the first page (see fetchOrders).
+  const fetchOrders = useCallback(async () => {
+    await loadOrders();
+  }, [loadOrders]);
+
   const setPerPage = useCallback((value: number) => {
     if (!ORDERS_PER_PAGE_OPTIONS.includes(value)) return;
     localStorageService.ordersPerPage = String(value);
     setPerPageState(value);
   }, []);
 
-  // After a status change the order may have left the current filter. Refetch,
-  // and if the archive view is now empty, fall back to the active view.
   const refreshOrdersAfterStatusChange = useCallback(async () => {
-    await fetchOrders();
+    const fetchedTotal = await loadOrders();
     if (
-      lastFetchedTotalRef.current === 0 &&
+      !isDeadlineView &&
+      fetchedTotal === 0 &&
       params[Q_PARAM.EXECUTION_STATUS] === 'ARCHIVED'
     ) {
       setQParam(Q_PARAM.EXECUTION_STATUS, 'ACTIVE');
     }
-  }, [fetchOrders, params, setQParam]);
+  }, [isDeadlineView, loadOrders, params, setQParam]);
 
   const fetchSelectedOrder = useCallback(
     async (orderId: number) => {
       const orderVersion = orderVersionRef.current;
       const paymentsVersion = paymentsVersionRef.current;
       try {
-        setIsLoading(true);
+        setIsSelectedOrderLoading(true);
         const response = await orderService.getOrder(orderId);
         const isStale =
           selectedOrderIdRef.current !== orderId ||
@@ -319,11 +329,11 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
               ? error.response?.status
               : undefined,
           });
-          // Order no longer exists (e.g. merged into another): don't keep a stale one open.
           setSelectedOrder((old) => (old?.id === orderId ? null : old));
         }
       } finally {
-        if (selectedOrderIdRef.current === orderId) setIsLoading(false);
+        if (selectedOrderIdRef.current === orderId)
+          setIsSelectedOrderLoading(false);
       }
     },
     [mergeOrderIntoState]
@@ -340,6 +350,7 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
       fetchSelectedOrder(selectedOrderId);
     } else {
       setSelectedOrder(null);
+      setIsSelectedOrderLoading(false);
     }
   }, [fetchSelectedOrder, selectedOrderId]);
 
@@ -350,6 +361,7 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
       perPage,
       total,
       totalElements,
+      deadlineCounts,
       isLoading,
       selectedOrder,
       selectedOrderError,
@@ -372,6 +384,7 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
       perPage,
       total,
       totalElements,
+      deadlineCounts,
       isLoading,
       selectedOrder,
       selectedOrderError,

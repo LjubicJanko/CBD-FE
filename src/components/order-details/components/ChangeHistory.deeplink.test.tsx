@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { useContext } from 'react';
 import { AxiosError } from 'axios';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { orderService } from '../../../api';
 import { useOrderDeepLink } from '../../../hooks/useOrderDeepLink';
 import OrdersContext from '../../../store/OrdersProvider/Orders.context';
@@ -26,6 +26,13 @@ const Dashboard = () => {
     const { selectedOrder } = useContext(OrdersContext);
     return selectedOrder ? <OrderDetails /> : null;
 };
+
+beforeEach(() => {
+    vi.spyOn(orderService, 'getDeadlineCounts').mockResolvedValue({
+        late: 0,
+        atRisk: 0,
+    });
+});
 
 describe('Order change notifications: history deep link', () => {
     it('Deep link highlights the history row', async () => {

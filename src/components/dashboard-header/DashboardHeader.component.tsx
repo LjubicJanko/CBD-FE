@@ -32,6 +32,7 @@ const DashboardHeader = () => {
 
   const {
     totalElements,
+    deadlineCounts,
     page,
     perPage,
     total,
@@ -44,7 +45,7 @@ const DashboardHeader = () => {
 
   const canAddOrder = useHasPrivilege(privileges.ORDER_CREATE);
 
-  const { params, removeQParam } = useQueryParams();
+  const { params, removeQParam, setQParam } = useQueryParams();
 
   const width = useResponsiveWidth();
 
@@ -60,6 +61,21 @@ const DashboardHeader = () => {
     [params]
   );
 
+  const isDeadlineView = params[Q_PARAM.DEADLINE] === 'true';
+
+  const hasDeadlineOrders =
+    deadlineCounts.late > 0 || deadlineCounts.atRisk > 0;
+
+  const toggleDeadlineView = useCallback(() => {
+    if (isDeadlineView) {
+      removeQParam(Q_PARAM.DEADLINE);
+    } else {
+      setQParam(Q_PARAM.DEADLINE, 'true');
+    }
+    setPage(0);
+    setSelectedOrderId(-1);
+  }, [isDeadlineView, removeQParam, setPage, setQParam, setSelectedOrderId]);
+
   const executionStatusLabelKey = useMemo(() => {
     switch (params[Q_PARAM.EXECUTION_STATUS]) {
       case 'ARCHIVED':
@@ -71,7 +87,6 @@ const DashboardHeader = () => {
     }
   }, [params]);
 
-  // The paused filter only applies to the Active view.
   const isPausedExcluded = useMemo(
     () =>
       Q_PARAM.EXCLUDE_PAUSED in params &&
@@ -137,6 +152,18 @@ const DashboardHeader = () => {
           </Tooltip>
         )}
       </div>
+      <Button
+        variant="outlined"
+        className="dashboard-header__deadline"
+        aria-pressed={isDeadlineView}
+        disabled={!isDeadlineView && !hasDeadlineOrders}
+        onClick={toggleDeadlineView}
+      >
+        {t('deadline.toggle', {
+          LATE: deadlineCounts.late,
+          AT_RISK: deadlineCounts.atRisk,
+        })}
+      </Button>
       <div className="dashboard-header__pagination">
         <Pagination count={total} page={page + 1} onChange={handleChangePage} />
         <div className="dashboard-header__pagination__per-page">
@@ -156,10 +183,23 @@ const DashboardHeader = () => {
         </div>
       </div>
       <div className="dashboard-header__active-filters">
-        <div className="dashboard-header__active-filters--chip">
-          {t(executionStatusLabelKey)}
-        </div>
-        {isPausedExcluded && (
+        {isDeadlineView ? (
+          <div className="dashboard-header__active-filters--chip dashboard-header__active-filters--removable">
+            {t('deadline.filter-chip')}
+            <IconButton
+              size="small"
+              aria-label={`${t('clear')}: ${t('deadline.filter-chip')}`}
+              onClick={toggleDeadlineView}
+            >
+              <CloseIcon fontSize="inherit" />
+            </IconButton>
+          </div>
+        ) : (
+          <div className="dashboard-header__active-filters--chip">
+            {t(executionStatusLabelKey)}
+          </div>
+        )}
+        {!isDeadlineView && isPausedExcluded && (
           <div className="dashboard-header__active-filters--chip dashboard-header__active-filters--removable">
             {t('paused-excluded')}
             <IconButton

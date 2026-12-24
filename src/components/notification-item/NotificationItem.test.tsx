@@ -39,6 +39,21 @@ const PHONE = '+381 64 123-4567';
 
 afterEach(() => setWidth(1024));
 
+describe('Late order warnings: notification items', () => {
+    it.each([
+        ['ORDER_AT_RISK', 'Order Jerseys is due soon (27.12.2026)'],
+        ['ORDER_LATE', 'Order Jerseys is late (expected 27.12.2026)'],
+    ] as const)('%s shows the due date', (type, message) => {
+        renderItem({
+            type,
+            actorType: 'SYSTEM',
+            historyId: null,
+            dueDate: '2026-12-27',
+        });
+        expect(screen.getByText(message)).toBeInTheDocument();
+    });
+});
+
 describe('Customer contact on extension-request notifications', () => {
     it('Customer name replaces "Customer"', () => {
         renderItem({ customerName: 'Jane Doe' });

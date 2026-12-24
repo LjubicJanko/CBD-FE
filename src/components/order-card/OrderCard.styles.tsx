@@ -16,7 +16,6 @@ export const OrderCardContainer = styled.div`
   transition: transform 0.2s, box-shadow 0.2s;
   cursor: pointer;
 
-  /* todo responsive */
   width: ${ORDERS_LIST_WIDTH}px;
   min-height: 215px;
 
@@ -133,6 +132,18 @@ export const Footer = styled.div`
     font-size: 14px;
     color: ${theme.SECONDARY_1};
   }
+`;
+
+export const DeadlineMarker = styled.span<{ $color: string }>`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 4px;
+  border-radius: 50%;
+  font-size: 18px;
+  background-color: ${theme.SURFACE_SOLID};
+  color: ${({ $color }) => $color};
 `;
 
 export const PlannedDate = styled.p`

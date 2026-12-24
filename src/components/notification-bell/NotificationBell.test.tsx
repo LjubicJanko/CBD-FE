@@ -325,3 +325,35 @@ describe('Order change notifications: panel', () => {
         );
     });
 });
+
+describe('Late order warnings: bell', () => {
+    it.each(['ORDER_AT_RISK', 'ORDER_LATE'] as const)(
+        'Clicking a %s notification opens the order without historyId',
+        async (type) => {
+            vi.spyOn(notificationService, 'setRead').mockResolvedValue(
+                undefined as never
+            );
+            renderBell({
+                count: 1,
+                items: [
+                    buildNotification({
+                        type,
+                        actorType: 'SYSTEM',
+                        actorName: null,
+                        historyId: null,
+                        dueDate: '2026-12-27',
+                    }),
+                ],
+            });
+            const user = await openPanel();
+            await user.click(
+                await screen.findByRole('button', { name: /27\.12\.2026/ })
+            );
+            await waitFor(() =>
+                expect(screen.getByTestId('location')).toHaveTextContent(
+                    /^\/dashboard\?orderId=5$/
+                )
+            );
+        }
+    );
+});

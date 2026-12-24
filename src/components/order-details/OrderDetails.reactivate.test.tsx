@@ -56,6 +56,13 @@ const openReactivateConfirmation = async () => {
 
 const confirmButton = () => screen.getByRole('button', { name: 'Confirm' });
 
+beforeEach(() => {
+    vi.spyOn(orderService, 'getDeadlineCounts').mockResolvedValue({
+        late: 0,
+        atRisk: 0,
+    });
+});
+
 describe('Active orders management: reactivating a paused order', () => {
     beforeEach(() => {
         vi.useFakeTimers({ toFake: ['Date'] });
@@ -234,7 +241,6 @@ describe('Active orders management: reactivating a paused order', () => {
         const user = await openReactivateConfirmation();
         expect(screen.getByLabelText(DATE_LABEL)).toHaveValue('21.12.2026');
 
-        // Reopening later recomputes it again instead of keeping the old one.
         await user.click(screen.getByRole('button', { name: 'Back' }));
         setToday('2026-12-08');
         await openReactivateConfirmation();

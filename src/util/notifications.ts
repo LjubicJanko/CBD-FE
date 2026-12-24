@@ -1,6 +1,5 @@
 import { AppNotification } from '../types/Notification';
 
-/** Key under `notifications.message.` for the notification's wording. */
 export const getNotificationMessageKey = (n: AppNotification): string => {
     switch (n.type) {
         case 'EXTENSION_REQUESTED':
@@ -9,6 +8,10 @@ export const getNotificationMessageKey = (n: AppNotification): string => {
             return 'extensions-combined';
         case 'STATUS_CHANGED':
             return 'status-changed';
+        case 'ORDER_AT_RISK':
+            return 'deadline-at-risk';
+        case 'ORDER_LATE':
+            return 'deadline-late';
         case 'EXECUTION_STATUS_CHANGED':
             if (n.executionStatus === 'PAUSED') return 'paused';
             if (n.executionStatus === 'CANCELED') return 'canceled';
