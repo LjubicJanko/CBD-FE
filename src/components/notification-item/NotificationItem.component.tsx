@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import useResponsiveWidth from '../../hooks/useResponsiveWidth';
 import { AppNotification } from '../../types/Notification';
 import { xxsMax } from '../../util/breakpoints';
-import { formatDateTime } from '../../util/date';
+import { formatDate, formatDateTime } from '../../util/date';
 import { getNotificationMessageKey } from '../../util/notifications';
 import * as Styled from './NotificationItem.styles';
 
@@ -45,6 +45,7 @@ const NotificationItem = ({
             ORDER: notification.orderName,
             FROM: notification.fromStatus ? t(notification.fromStatus) : '',
             TO: notification.toStatus ? t(notification.toStatus) : '',
+            DATE: formatDate(notification.dueDate),
         }
     );
 

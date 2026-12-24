@@ -2,9 +2,13 @@ export type NotificationType =
     | 'EXTENSION_REQUESTED'
     | 'STATUS_CHANGED'
     | 'EXECUTION_STATUS_CHANGED'
-    | 'EXTENSIONS_COMBINED';
+    | 'EXTENSIONS_COMBINED'
+    | 'ORDER_AT_RISK'
+    | 'ORDER_LATE';
 
-export type NotificationActorType = 'STAFF' | 'CUSTOMER';
+export type NotificationActorType = 'STAFF' | 'CUSTOMER' | 'SYSTEM';
+
+export type ServerLocalDateTime = string;
 
 export type AppNotification = {
     id: number;
@@ -20,9 +24,9 @@ export type AppNotification = {
     toStatus: string | null;
     fromExecutionStatus: string | null;
     executionStatus: string | null;
+    dueDate: string | null;
     read: boolean;
-    /** Server local time, no zone: YYYY-MM-DDTHH:mm:ss. */
-    createdAt: string;
+    createdAt: ServerLocalDateTime;
 };
 
 export type NotificationPreference = {

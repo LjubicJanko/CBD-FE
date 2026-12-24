@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { orderService } from '../../api';
 import OrdersProvider from '../../store/OrdersProvider/Orders.provider';
 import { buildOrder, buildPage } from '../../test/orderFixtures';
@@ -33,6 +33,13 @@ const renderDashboardPage = () => {
     );
 };
 
+beforeEach(() => {
+    vi.spyOn(orderService, 'getDeadlineCounts').mockResolvedValue({
+        late: 0,
+        atRisk: 0,
+    });
+});
+
 describe('Dashboard max content width: dashboard body', () => {
     it('The list column is as wide as an order card and the gap is 64px', () => {
         expect(ORDERS_LIST_WIDTH).toBe(380);
@@ -57,9 +64,7 @@ describe('Dashboard max content width: dashboard body', () => {
             `${ORDERS_LIST_WIDTH}px minmax(0,1fr)`
         );
         expect(desktopBody['column-gap']).toBe(`${DASHBOARD_COLUMN_GAP}px`);
-        // Columns keep their own height instead of stretching to the row.
         expect(desktopBody['align-items']).toBe('start');
-        // The list keeps its own area; details go in the reserved column.
         expect(desktopBody['grid-template-areas']).toBe("'orders details'");
         expect(declarationsFor('.details', MEDIA.desktop)['grid-area']).toBe(
             'details'

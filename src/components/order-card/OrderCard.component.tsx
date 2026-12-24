@@ -1,6 +1,7 @@
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import {
+  DeadlineStatus,
   OrderExecutionStatusEnum,
   OrderOverview,
   orderPriorityArray,
@@ -9,12 +10,28 @@ import {
 import * as Styled from './OrderCard.styles';
 import theme from '../../styles/theme';
 import { statusColors } from '../../util/util';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import ReportProblemIcon from '@mui/icons-material/ReportProblem';
+import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
 import CallMergeIcon from '@mui/icons-material/CallMerge';
-import dayjs from 'dayjs';
 import { Rating, Tooltip } from '@mui/material';
 import { formatDate } from '../../util/date';
+
+const deadlineMarkers: Record<
+  DeadlineStatus,
+  { labelKey: string; color: string; Icon: typeof ReportProblemIcon }
+> = {
+  LATE: {
+    labelKey: 'deadline.late',
+    color: theme.ERROR,
+    Icon: ReportProblemIcon,
+  },
+  AT_RISK: {
+    labelKey: 'deadline.at-risk',
+    color: theme.WARNING,
+    Icon: AccessTimeFilledIcon,
+  },
+};
 
 export type OrderCardComponentProps = {
   order: OrderOverview;
@@ -28,19 +45,13 @@ const OrderCardComponent = ({
 }: OrderCardComponentProps) => {
   const { t } = useTranslation();
 
-  const { plannedEndingDate } = order;
-
-  const isInPast = useMemo(
-    () => !!plannedEndingDate && dayjs(plannedEndingDate, 'YYYY.MM.DD').isBefore(dayjs()),
-    [plannedEndingDate]
-  );
+  const deadlineMarker =
+    order.deadlineStatus && deadlineMarkers[order.deadlineStatus];
 
   const descriptionRef = useRef<HTMLHeadingElement>(null);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isOverflowing, setIsOverflowing] = useState(false);
 
-  // The toggle is only needed when the clamped (collapsed) text is truncated.
-  // While expanded the text is unclamped, so keep the last measured value.
   useLayoutEffect(() => {
     const element = descriptionRef.current;
     if (!element || isExpanded) return;
@@ -107,9 +118,15 @@ const OrderCardComponent = ({
           <div className="order-card__footer__info">
             <p>{t('orderDetails.plannedEndingDate')}</p>
             <p>{formatDate(order.plannedEndingDate, t('not-set'))}</p>
-            {isInPast && (
-              <Tooltip title={'Prekoračeno vreme završetka!'}>
-                <ReportProblemIcon style={{ color: theme.PRIMARY_2 }} />
+            {deadlineMarker && (
+              <Tooltip title={t(deadlineMarker.labelKey)}>
+                <Styled.DeadlineMarker
+                  className="order-card__deadline"
+                  role="img"
+                  $color={deadlineMarker.color}
+                >
+                  <deadlineMarker.Icon fontSize="inherit" />
+                </Styled.DeadlineMarker>
               </Tooltip>
             )}
           </div>

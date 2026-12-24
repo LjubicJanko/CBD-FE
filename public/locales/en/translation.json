@@ -595,6 +595,12 @@
     "show-all-history": "Show all history",
     "include-archived-orders": "Include archived orders",
     "order-status": "Order status",
+    "deadline": {
+        "toggle": "Late: {{LATE}} · Due soon: {{AT_RISK}}",
+        "filter-chip": "Late or due soon",
+        "late": "Past the expected completion date",
+        "at-risk": "Expected completion date is close"
+    },
     "notifications": {
         "title": "Notifications",
         "empty": "No notifications.",
@@ -620,13 +626,17 @@
             "canceled": "{{ACTOR}} canceled order {{ORDER}}",
             "archived": "{{ACTOR}} archived order {{ORDER}}",
             "restored": "{{ACTOR}} restored order {{ORDER}}",
-            "extensions-combined": "{{ACTOR}} combined extensions into order {{ORDER}}"
+            "extensions-combined": "{{ACTOR}} combined extensions into order {{ORDER}}",
+            "deadline-at-risk": "Order {{ORDER}} is due soon ({{DATE}})",
+            "deadline-late": "Order {{ORDER}} is late (expected {{DATE}})"
         },
         "type": {
             "EXTENSION_REQUESTED": "Extension requests",
             "STATUS_CHANGED": "Status changes",
             "EXECUTION_STATUS_CHANGED": "Pausing, canceling, archiving and restoring",
-            "EXTENSIONS_COMBINED": "Combined extensions"
+            "EXTENSIONS_COMBINED": "Combined extensions",
+            "ORDER_AT_RISK": "Orders due soon",
+            "ORDER_LATE": "Late orders"
         }
     }
 }

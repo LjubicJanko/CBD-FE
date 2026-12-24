@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useContext, useEffect } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { orderService } from '../../api';
 import privateClient from '../../api/privateClient';
 import { FetchPaginatedProps } from '../../api/services/orders';
@@ -23,7 +23,6 @@ import DashboardHeader from './DashboardHeader.component';
 const ACTIVE_AND_PAUSED = ['ACTIVE', 'PAUSED'];
 const ACTIVE_ONLY = ['ACTIVE'];
 
-// Server stand-in: 12 orders including paused ones, 8 without them.
 const mockFetchPaginated = (
     totals: { withPaused: number; withoutPaused: number } = {
         withPaused: 12,
@@ -81,6 +80,13 @@ const goToPage = async (
 
 const search = () => new URLSearchParams(window.location.search);
 
+beforeEach(() => {
+    vi.spyOn(orderService, 'getDeadlineCounts').mockResolvedValue({
+        late: 0,
+        atRisk: 0,
+    });
+});
+
 describe('Active orders management: include paused orders filter', () => {
     it('Paused orders are included by default in the Active view', async () => {
         const { fetch, user } = renderDashboard();
@@ -112,7 +118,6 @@ describe('Active orders management: include paused orders filter', () => {
             'Mui-selected'
         );
         expect(screen.getByText('Without paused')).toBeInTheDocument();
-        // 8 orders without paused ones, 5 per page.
         expect(await screen.findByText('Total: 8')).toBeInTheDocument();
         expect(
             screen.getByRole('button', { name: 'Go to page 2' })
@@ -284,7 +289,6 @@ describe('Active orders management: include paused orders filter', () => {
         expect(await screen.findByText('Total: 0')).toBeInTheDocument();
         expect(lastRequest(fetch).executionStatuses).toEqual(ACTIVE_ONLY);
         expect(within(list).queryByText('Jerseys')).not.toBeInTheDocument();
-        // The details panel of the paused order stays open.
         expect(screen.getByText('Tracking ID: TRACK-42')).toBeInTheDocument();
         expect(screen.getByText('PAUSED')).toBeInTheDocument();
     });
@@ -323,7 +327,6 @@ describe('Active orders management: page size', () => {
         expect(lastRequest(fetch).page).toBe(0);
         expect(localStorage.getItem('ordersPerPage')).toBe('20');
 
-        // "Reload": a fresh provider reads the stored size.
         unmount();
         const { fetch: fetchAfterReload } = renderDashboard();
         await waitFor(() => expect(fetchAfterReload).toHaveBeenCalled());
@@ -381,13 +384,12 @@ describe('Dashboard max content width: dashboard header', () => {
             container.querySelector('.dashboard-header')!,
             MEDIA.desktop
         );
-        // List column, gap, details column (search + create slot).
         expect(desktopGrid['grid-template-columns']).toBe(
             `${ORDERS_LIST_WIDTH}px ${DASHBOARD_COLUMN_GAP}px minmax(0,1fr) auto`
         );
         expect(desktopGrid['column-gap']).toBe('0');
         expect(desktopGrid['grid-template-areas']).toBe(
-            "'filter . search create' 'pagination . active-filters active-filters'"
+            "'filter . search create' 'deadline . active-filters active-filters' 'pagination . active-filters active-filters'"
         );
     });
 
@@ -406,7 +408,6 @@ describe('Dashboard max content width: dashboard header', () => {
         expect(
             declarationsFor('.dashboard-header__pagination')['flex-wrap']
         ).toBe('wrap');
-        // Pagination and per-page select stay together in one wrapper.
         const perPage = screen
             .getByRole('combobox', { name: /per page/i })
             .closest('.dashboard-header__pagination__per-page')!;
@@ -418,7 +419,6 @@ describe('Dashboard max content width: dashboard header', () => {
     it('Details column controls are aligned to the details column', () => {
         renderHeader([privileges.ORDER_CREATE]);
 
-        // Search keeps the details column's start; the form fills up to 400px.
         expect(
             declarationsFor('.dashboard-header__search', MEDIA.desktop)
         ).toEqual({});
@@ -444,13 +444,13 @@ describe('Dashboard max content width: dashboard header', () => {
         ).not.toBeInTheDocument();
     });
 
-    it('Tablet and mobile dashboard layouts are unchanged', () => {
+    it('Tablet and mobile layouts give the deadline toggle its own row', () => {
         const { container } = renderHeader();
         const header = container.querySelector('.dashboard-header')!;
 
         expect(declarationsOfElement(header, MEDIA.tablet)).toEqual({
             'grid-template-areas':
-                "'filter total' 'search create' 'pagination active-filters'",
+                "'filter total' 'search create' 'deadline deadline' 'pagination active-filters'",
             'grid-template-columns': '1fr 1fr',
             '-webkit-column-gap': '16px',
             'column-gap': '16px',
@@ -458,7 +458,7 @@ describe('Dashboard max content width: dashboard header', () => {
         });
         expect(declarationsOfElement(header, MEDIA.mobile)).toEqual({
             'grid-template-areas':
-                "'filter create' 'active-filters active-filters' 'search search' 'pagination pagination' 'total total'",
+                "'filter create' 'deadline deadline' 'active-filters active-filters' 'search search' 'pagination pagination' 'total total'",
         });
         expect(
             declarationsFor('.dashboard-header__create--btn', MEDIA.mobile)
@@ -471,7 +471,7 @@ describe('Dashboard max content width: dashboard header', () => {
         ).toEqual({ width: '100%' });
     });
 
-    it('DashboardHeader DOM order, accessible names and translations are unchanged', () => {
+    it('DashboardHeader DOM order, accessible names and translations', () => {
         const { container } = renderHeader([privileges.ORDER_CREATE]);
 
         expect(
@@ -485,6 +485,7 @@ describe('Dashboard max content width: dashboard header', () => {
             'dashboard-header__total',
             'dashboard-header__search',
             'dashboard-header__create',
+            'dashboard-header__deadline',
             'dashboard-header__pagination',
             'dashboard-header__active-filters',
         ]);

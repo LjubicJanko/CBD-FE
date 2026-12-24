@@ -14,16 +14,15 @@ export const Container = styled.div`
 
   grid-template-areas:
     'filter total search create'
+    'deadline deadline active-filters active-filters'
     'pagination pagination active-filters active-filters';
 
   row-gap: 20px;
 
-  /* Same columns as the dashboard body: list controls sit over the orders
-     list, search/create/active filters over the order details. Filter and
-     total share the list column's first cell, at its two edges. */
   ${desktop(css`
     grid-template-areas:
       'filter . search create'
+      'deadline . active-filters active-filters'
       'pagination . active-filters active-filters';
     grid-template-columns:
       ${ORDERS_LIST_WIDTH}px ${DASHBOARD_COLUMN_GAP}px minmax(0, 1fr)
@@ -35,6 +34,7 @@ export const Container = styled.div`
     grid-template-areas:
       'filter total'
       'search create'
+      'deadline deadline'
       'pagination active-filters';
     grid-template-columns: 1fr 1fr;
     column-gap: 16px;
@@ -44,19 +44,12 @@ export const Container = styled.div`
   ${mobile(css`
     grid-template-areas:
       'filter create'
+      'deadline deadline'
       'active-filters active-filters'
       'search search'
       'pagination pagination'
       'total total';
 
-    /* display: flex; */
-    /* flex-direction: column; */
-
-    /* >* {
-			width: 100%;
-			display: flex;
-			justify-content: center;
-		} */
   `)}
 	
 
@@ -140,6 +133,34 @@ export const Container = styled.div`
         ${mobile(css`
           width: 100%;
         `)}
+      }
+    }
+
+    &__deadline {
+      grid-area: deadline;
+      justify-self: start;
+
+      border: 2px solid ${theme.PRIMARY_2};
+      border-radius: 20px;
+      color: ${theme.PRIMARY_2};
+      text-transform: none;
+
+      ${mobile(css`
+        width: 100%;
+      `)}
+
+      &[aria-pressed='true'] {
+        background-color: ${theme.PRIMARY_2};
+        color: ${theme.PRIMARY_1};
+      }
+
+      &[aria-pressed='true']:hover {
+        background-color: ${theme.PRIMARY_2_HOVER};
+      }
+
+      &.Mui-disabled {
+        border-color: ${theme.SECONDARY_2};
+        color: ${theme.SECONDARY_2};
       }
     }
 

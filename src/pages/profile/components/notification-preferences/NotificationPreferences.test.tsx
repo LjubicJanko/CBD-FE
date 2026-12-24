@@ -102,4 +102,23 @@ describe('Order change notifications: preferences', () => {
         expect(container.querySelector('#notification-preferences')).toBeNull();
         expect(screen.queryByText('Notifications')).toBeNull();
     });
+
+    it('Deadline types get their own switches', async () => {
+        vi.spyOn(notificationService, 'getPreferences').mockResolvedValue([
+            { type: 'ORDER_AT_RISK', enabled: true },
+            { type: 'ORDER_LATE', enabled: true },
+        ]);
+        const update = vi
+            .spyOn(notificationService, 'updatePreferences')
+            .mockImplementation(async (list) => list);
+        renderWithProviders(<NotificationPreferences />);
+
+        expect(await screen.findByLabelText('Orders due soon')).toBeChecked();
+        await userEvent.setup().click(screen.getByLabelText('Late orders'));
+
+        expect(update).toHaveBeenCalledWith([
+            { type: 'ORDER_AT_RISK', enabled: true },
+            { type: 'ORDER_LATE', enabled: false },
+        ]);
+    });
 });

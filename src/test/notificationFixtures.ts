@@ -16,6 +16,7 @@ export const buildNotification = (
     toStatus: 'PRINT_READY',
     fromExecutionStatus: null,
     executionStatus: null,
+    dueDate: null,
     read: false,
     createdAt: '2026-12-08T09:30:00',
     ...overrides,

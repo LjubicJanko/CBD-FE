@@ -51,13 +51,11 @@ export type OrderHistoryEventType = 'COMBINED';
 
 export type OrderStatusHistory = {
   id: number;
-  /** Null on legacy rows and plain status/execution-status changes. */
   eventType?: OrderHistoryEventType | null;
   relatedOrderIds?: number[] | null;
   relatedOrderNames?: string[] | null;
   status: OrderStatus | null;
   executionStatus: OrderExecutionStatus | null;
-  /** Read-only. Set only on execution-status rows; null/omitted otherwise. */
   previousExecutionStatus?: OrderExecutionStatus | null;
   closingComment: string | null;
   creationTime: string;
@@ -87,6 +85,13 @@ export type ContactInfoData = {
   phoneNumber: string;
 };
 
+export type DeadlineStatus = 'LATE' | 'AT_RISK';
+
+export type DeadlineCounts = {
+  late: number;
+  atRisk: number;
+};
+
 export type OrderOverview = {
   id: number;
   name: string;
@@ -94,8 +99,8 @@ export type OrderOverview = {
   status: OrderStatus;
   priority: OrderPriority;
   executionStatus: OrderExecutionStatus;
-  /** Null while the order is paused (pausing clears it). */
   plannedEndingDate: string | null;
+  deadlineStatus: DeadlineStatus | null;
   dateWhenMovedToDone?: string;
   amountLeftToPay?: number;
   postalCode?: string;
@@ -109,12 +114,7 @@ export type Order = {
   trackingId: string;
   name: string;
   description: string;
-  /**
-   * Admin: string (null is normalized to ""). Non-admin: a string when the
-   * note is visible, null/undefined when it is hidden (internal).
-   */
   note?: string | null;
-  /** Only meaningful for admins; null for everyone else. */
   internalNote?: boolean | null;
   status: OrderStatus;
   priority: OrderPriority;
@@ -126,8 +126,8 @@ export type Order = {
   legalEntity: boolean;
   postalService: string;
   postalCode: string;
-  /** Null while the order is paused (pausing clears it). */
   plannedEndingDate: string | null;
+  deadlineStatus: DeadlineStatus | null;
   amountPaid: number;
   amountLeftToPay: number;
   payments?: Payment[] | null;
@@ -138,8 +138,6 @@ export type Order = {
   printFilesUrl?: string | null;
 };
 
-// Order mutation endpoints return payments as null, and amountPaid as null
-// for non-admin roles. Such fields must never overwrite known values.
 export type OrderMutationResponse = Omit<Order, 'amountPaid' | 'payments'> & {
   amountPaid?: number | null;
   payments?: Payment[] | null;
@@ -154,10 +152,8 @@ export type OrderTracking = {
   statusHistory: OrderStatusHistory[];
   postalService: string;
   postalCode: string;
-  /** Null while the order is paused (pausing clears it). */
   plannedEndingDate: string | null;
   lastUpdatedDate: string;
-  /** Set only once the order is DONE. */
   dateWhenMovedToDone?: string | null;
   legalEntity: boolean;
   amountLeftToPay: number;

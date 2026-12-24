@@ -9,29 +9,33 @@ import { AuthData } from '../types/Auth';
 type Options = {
     privileges?: string[];
     roles?: string[];
+    features?: string[];
+    token?: string;
     url?: string;
 };
 
-/**
- * Renders `ui` the way the dashboard does: inside a router (on `url`), with a
- * logged-in user and a spy snackbar.
- */
 export const renderWithProviders = (
     ui: ReactElement,
-    { privileges = [], roles = [], url = '/' }: Options = {}
+    {
+        privileges = [],
+        roles = [],
+        features = ['orders'],
+        token = 'token',
+        url = '/',
+    }: Options = {}
 ) => {
     window.history.replaceState(null, '', url);
     const showSnackbar = vi.fn();
     const authData = {
         privileges,
         roles,
-        features: ['orders'],
+        features,
     } as unknown as Omit<AuthData, 'token'>;
 
     const result = render(
         <AuthContext.Provider
             value={{
-                token: 'token',
+                token,
                 authData,
                 login: async () => true,
                 logout: () => {},
