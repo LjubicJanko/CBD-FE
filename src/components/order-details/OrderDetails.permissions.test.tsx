@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react';
 import { useContext, useEffect } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { orderService } from '../../api';
+import privateClient from '../../api/privateClient';
 import OrdersContext from '../../store/OrdersProvider/Orders.context';
 import OrdersProvider from '../../store/OrdersProvider/Orders.provider';
 import { buildOrder, buildPage } from '../../test/orderFixtures';
@@ -37,9 +38,8 @@ const renderCustomerRequest = async (granted: string[]) => {
 };
 
 beforeEach(() => {
-    vi.spyOn(orderService, 'getDeadlineCounts').mockResolvedValue({
-        late: 0,
-        atRisk: 0,
+    vi.spyOn(privateClient, 'get').mockResolvedValue({
+        data: { late: 0, atRisk: 0 },
     });
 });
 
