@@ -31,10 +31,6 @@ const settle = () =>
 
 describe('Orders list: refetching on query param changes', () => {
     it('refetches for a filter but not for the orderId deep link', async () => {
-        vi.spyOn(orderService, 'getDeadlineCounts').mockResolvedValue({
-            late: 0,
-            atRisk: 0,
-        });
         const fetch = vi
             .spyOn(orderService, 'fetchPaginated')
             .mockResolvedValue(buildPage());

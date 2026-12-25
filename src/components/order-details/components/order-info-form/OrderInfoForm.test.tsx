@@ -21,10 +21,6 @@ const renameAndSave = async (overrides: Partial<Order>, roles: string[]) => {
         printFilesUrl: 'https://files.example.com/42',
         ...overrides,
     });
-    vi.spyOn(orderService, 'getDeadlineCounts').mockResolvedValue({
-        late: 0,
-        atRisk: 0,
-    });
     vi.spyOn(orderService, 'fetchPaginated').mockResolvedValue(buildPage());
     vi.spyOn(orderService, 'getOrder').mockResolvedValue(order);
     const update = vi

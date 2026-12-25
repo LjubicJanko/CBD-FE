@@ -1,7 +1,6 @@
 import {
   PropsWithChildren,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -9,18 +8,15 @@ import {
 } from 'react';
 import { orderService } from '../../api';
 import useQueryParams from '../../hooks/useQueryParams';
-import { useHasFeature } from '../../hooks/useFeatures';
 import { useIsCompanyAdmin } from '../../hooks/useRole';
 import { useStableOrderFilterParams } from '../../hooks/useStableOrderFilterParams';
 import {
-  DeadlineCounts,
   Order,
   OrderMutationResponse,
   OrderOverview,
   orderPriorityArray,
   orderStatusArray,
 } from '../../types/Order';
-import AuthContext from '../AuthProvider/Auth.context';
 import OrdersContext, { SelectedOrderError } from './Orders.context';
 import axios from 'axios';
 import {
@@ -28,7 +24,6 @@ import {
   ORDERS_PER_PAGE_OPTIONS,
   Q_PARAM,
 } from '../../util/constants';
-import { Feature } from '../../util/features';
 import localStorageService from '../../services/localStorage.service';
 import {
   SortCriteriaType,
@@ -93,12 +88,8 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
   const { children } = props;
   const { params: queryParams, setQParam } = useQueryParams();
   const isAdmin = useIsCompanyAdmin();
-  const { token } = useContext(AuthContext);
-  const hasOrdersFeature = useHasFeature(Feature.ORDERS);
-  const canLoadDeadlineCounts = !!token && hasOrdersFeature;
 
   const params = useStableOrderFilterParams(queryParams);
-  const isDeadlineView = params[Q_PARAM.DEADLINE] === 'true';
 
   const [orders, setOrders] = useState<OrderOverview[]>([]);
   const [isListLoading, setIsListLoading] = useState(true);
@@ -115,30 +106,12 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
   const lastPageValueRef = useRef<number>(page);
   const [total, setTotal] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
-  const [deadlineCounts, setDeadlineCounts] = useState<DeadlineCounts>({
-    late: 0,
-    atRisk: 0,
-  });
   const [perPage, setPerPageState] = useState(getStoredPerPage);
 
   const selectedOrderIdRef = useRef<number>(-1);
   const orderVersionRef = useRef(0);
   const paymentsVersionRef = useRef(0);
   const ordersRequestRef = useRef(0);
-  const deadlineCountsRequestRef = useRef(0);
-
-  const refreshDeadlineCounts = useCallback(async () => {
-    if (!canLoadDeadlineCounts) return;
-    deadlineCountsRequestRef.current += 1;
-    const request = deadlineCountsRequestRef.current;
-    try {
-      const counts = await orderService.getDeadlineCounts();
-      if (request === deadlineCountsRequestRef.current)
-        setDeadlineCounts(counts);
-    } catch (error) {
-      console.error(error);
-    }
-  }, [canLoadDeadlineCounts]);
 
   const mapOrderToOverview = useCallback((order: Order) => {
     const shippedHistoryStatus = order.statusHistory?.find(
@@ -183,9 +156,8 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
     (response: OrderMutationResponse) => {
       orderVersionRef.current += 1;
       mergeOrderIntoState(response, false);
-      refreshDeadlineCounts();
     },
-    [mergeOrderIntoState, refreshDeadlineCounts]
+    [mergeOrderIntoState]
   );
 
   const updatePaymentInOverview = useCallback(
@@ -233,14 +205,10 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
     );
   }, []);
 
-  const removeOrderInOverviewList = useCallback(
-    (orderToRemove: Order) => {
-      setOrders((old) => old.filter((order) => order.id !== orderToRemove.id));
-      setTotalElements((old) => old - 1);
-      refreshDeadlineCounts();
-    },
-    [refreshDeadlineCounts]
-  );
+  const removeOrderInOverviewList = useCallback((orderToRemove: Order) => {
+    setOrders((old) => old.filter((order) => order.id !== orderToRemove.id));
+    setTotalElements((old) => old - 1);
+  }, []);
 
   const loadOrders = useCallback(async () => {
     ordersRequestRef.current += 1;
@@ -265,7 +233,6 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
         sortCriteria: params[Q_PARAM.SORT_CRITERIA] as SortCriteriaType,
         sort: params[Q_PARAM.SORT] as SortType,
         executionStatuses: getExecutionStatuses(params),
-        ...(isDeadlineView && { deadlineOnly: true }),
         page: isPageUnchanged ? 0 : page,
         perPage,
       });
@@ -282,10 +249,9 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
     } finally {
       if (!isSuperseded()) {
         setIsListLoading(false);
-        refreshDeadlineCounts();
       }
     }
-  }, [isDeadlineView, page, params, perPage, refreshDeadlineCounts]);
+  }, [page, params, perPage]);
 
   const fetchOrders = useCallback(async () => {
     await loadOrders();
@@ -299,14 +265,10 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
 
   const refreshOrdersAfterStatusChange = useCallback(async () => {
     const fetchedTotal = await loadOrders();
-    if (
-      !isDeadlineView &&
-      fetchedTotal === 0 &&
-      params[Q_PARAM.EXECUTION_STATUS] === 'ARCHIVED'
-    ) {
+    if (fetchedTotal === 0 && params[Q_PARAM.EXECUTION_STATUS] === 'ARCHIVED') {
       setQParam(Q_PARAM.EXECUTION_STATUS, 'ACTIVE');
     }
-  }, [isDeadlineView, loadOrders, params, setQParam]);
+  }, [loadOrders, params, setQParam]);
 
   const fetchSelectedOrder = useCallback(
     async (orderId: number) => {
@@ -361,7 +323,6 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
       perPage,
       total,
       totalElements,
-      deadlineCounts,
       isLoading,
       selectedOrder,
       selectedOrderError,
@@ -384,7 +345,6 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
       perPage,
       total,
       totalElements,
-      deadlineCounts,
       isLoading,
       selectedOrder,
       selectedOrderError,

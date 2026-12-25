@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { AxiosError } from 'axios';
 import { useContext, useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { orderService } from '../../api';
@@ -55,13 +56,6 @@ const openReactivateConfirmation = async () => {
 };
 
 const confirmButton = () => screen.getByRole('button', { name: 'Confirm' });
-
-beforeEach(() => {
-    vi.spyOn(orderService, 'getDeadlineCounts').mockResolvedValue({
-        late: 0,
-        atRisk: 0,
-    });
-});
 
 describe('Active orders management: reactivating a paused order', () => {
     beforeEach(() => {
@@ -232,6 +226,40 @@ describe('Active orders management: reactivating a paused order', () => {
             screen.getByRole('button', { name: 'Reactivate' })
         ).toBeInTheDocument();
     });
+
+    it.each([
+        {
+            refusal: 'the access denied description',
+            description: 'You are not authorized to access this resource',
+            message:
+                'Only a company admin can change the status of an archived or canceled order.',
+        },
+        {
+            refusal: 'another description',
+            description: 'Tenant is suspended',
+            message: 'Could not change the order status. Please try again.',
+        },
+    ])(
+        'A forbidden status change with $refusal shows the matching message',
+        async ({ description, message }) => {
+            vi.spyOn(console, 'error').mockImplementation(() => {});
+            vi.spyOn(privateClient, 'put').mockRejectedValue(
+                new AxiosError('failed', 'ERR', undefined, undefined, {
+                    status: 403,
+                    data: { description },
+                } as never)
+            );
+            const { showSnackbar } = renderOrderDetails(pausedOrder());
+            const user = await openReactivateConfirmation();
+
+            await user.click(confirmButton());
+
+            await waitFor(() =>
+                expect(showSnackbar).toHaveBeenCalledWith(message, 'error')
+            );
+            expect(showSnackbar).toHaveBeenCalledTimes(1);
+        }
+    );
 
     it('Default date is recomputed each time the modal opens', async () => {
         renderOrderDetails(pausedOrder());

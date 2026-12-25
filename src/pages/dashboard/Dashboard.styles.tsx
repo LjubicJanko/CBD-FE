@@ -1,23 +1,13 @@
 import styled, { createGlobalStyle, css } from 'styled-components';
 import { desktop, mobile, tablet } from '../../util/breakpoints';
-import theme from '../../styles/theme';
+import theme, { accentAlpha } from '../../styles/theme';
 import {
     APP_HEADER_HEIGHT,
     DASHBOARD_COLUMN_GAP,
     ORDERS_LIST_WIDTH,
 } from '../../util/layout';
 
-const DETAILS_PADDING = 16;
-const DETAILS_HEADER_HEIGHT = 64;
-const DETAILS_WRAPPED_HEADER_HEIGHT = 104;
 const PAYMENTS_BAR_HEIGHT = 56;
-
-const scrollAreaFocusRing = css`
-  &:focus-visible {
-    outline: 2px solid ${theme.SECONDARY_1};
-    outline-offset: -2px;
-  }
-`;
 
 export const PageScrollLock = createGlobalStyle`
   ${tablet(css`
@@ -97,7 +87,13 @@ export const DashboardContainer = styled.div`
     }
 
     .orders-pane {
-      ${scrollAreaFocusRing}
+      border-radius: 20px;
+
+      &:focus-visible {
+        outline: 2px solid ${accentAlpha(0.6)};
+        outline-offset: -2px;
+      }
+
       ${desktop(css`
         grid-area: orders;
         height: 100%;
@@ -107,59 +103,53 @@ export const DashboardContainer = styled.div`
       `)}
     }
 
+    .empty-details {
+      display: none;
+
+      ${desktop(css`
+        grid-area: details;
+        height: calc(100% - 16px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        border: 2px dashed ${theme.SECONDARY_3};
+        border-radius: 20px;
+        color: ${theme.SECONDARY_2};
+        font-size: 20px;
+      `)}
+    }
+
     .details {
-      ${scrollAreaFocusRing}
       background-color: ${theme.SECONDARY_2};
       border-radius: 20px;
       border: 2px solid ${theme.PRIMARY_2};
       width: 100%;
 
       box-shadow: 0 4px 8px 0 ${theme.SHADOW};
-      padding: ${DETAILS_PADDING}px;
-      height: fit-content;
+      padding: 16px;
       margin-bottom: 16px;
-      scroll-padding-top: ${DETAILS_HEADER_HEIGHT}px;
+      overflow: hidden;
 
       ${desktop(css`
         grid-area: details;
-        max-height: calc(100% - 16px);
-        overflow-y: auto;
+        height: calc(100% - 16px);
       `)}
 
       ${tablet(css`
         position: fixed;
         inset: ${APP_HEADER_HEIGHT}px 0 0;
         z-index: 900;
-        height: auto;
         margin: 0;
         border-radius: 0;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        scroll-padding-top: ${DETAILS_WRAPPED_HEADER_HEIGHT}px;
       `)}
-
-      .order-details__header {
-        position: sticky;
-        top: -${DETAILS_PADDING}px;
-        z-index: 2;
-        margin: -${DETAILS_PADDING}px -${DETAILS_PADDING}px 0;
-        padding: ${DETAILS_PADDING}px;
-        background-color: ${theme.SECONDARY_2};
-
-        button {
-          scroll-margin-top: -${DETAILS_HEADER_HEIGHT}px;
-          ${tablet(css`
-            scroll-margin-top: -${DETAILS_WRAPPED_HEADER_HEIGHT}px;
-          `)}
-        }
-      }
 
       .order-payments__table button {
         scroll-margin-bottom: ${PAYMENTS_BAR_HEIGHT}px;
       }
 
       .order-payments__actions {
-        bottom: -${DETAILS_PADDING}px;
         z-index: 1;
         background-color: ${theme.SECONDARY_2};
       }

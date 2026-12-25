@@ -3,7 +3,6 @@ import { StatusData } from '../../components/modals/status-change/StatusChangeMo
 import {
   ContactInfoData,
   CreateOrder,
-  DeadlineCounts,
   GetAllPaginatedResponse,
   Order,
   OrderExecutionStatus,
@@ -23,7 +22,6 @@ export type FetchPaginatedProps = {
   statuses?: string[];
   priorities?: string[];
   executionStatuses?: string[];
-  deadlineOnly?: boolean;
   sortCriteria?: SortCriteriaType;
   sort?: SortType;
   page?: number;
@@ -115,8 +113,6 @@ const fetchPaginated = async (props: FetchPaginatedProps) =>
           );
         }
 
-        if (props.deadlineOnly) searchParams.append('deadlineOnly', 'true');
-
         searchParams.append(
           'sortCriteria',
           (props.sortCriteria ?? 'expected-date').toString()
@@ -130,11 +126,6 @@ const fetchPaginated = async (props: FetchPaginatedProps) =>
       },
     })
     .then((res) => res.data as GetAllPaginatedResponse);
-
-const getDeadlineCounts = async () =>
-  privateClient
-    .get('/orders/deadlineCounts')
-    .then((res) => res.data as DeadlineCounts);
 
 const changeStatus = async (id?: number, statusData?: StatusData) => {
   const {
@@ -259,7 +250,6 @@ export default {
   editPayment,
   deletePayment,
   fetchPaginated,
-  getDeadlineCounts,
   createOrderExtension,
   editContactInfo,
   editExtension,

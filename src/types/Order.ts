@@ -87,11 +87,6 @@ export type ContactInfoData = {
 
 export type DeadlineStatus = 'LATE' | 'AT_RISK';
 
-export type DeadlineCounts = {
-  late: number;
-  atRisk: number;
-};
-
 export type OrderOverview = {
   id: number;
   name: string;

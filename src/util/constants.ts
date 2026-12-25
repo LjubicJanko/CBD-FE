@@ -4,7 +4,6 @@ export enum Q_PARAM {
   SEARCH_TERM = 'search-term',
   EXECUTION_STATUS = 'exec-status',
   EXCLUDE_PAUSED = 'exclude-paused',
-  DEADLINE = 'deadline',
 }
 
 export const ORDERS_PER_PAGE_OPTIONS = [5, 10, 20];

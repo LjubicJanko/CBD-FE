@@ -1,5 +1,7 @@
+import TouchAppOutlinedIcon from '@mui/icons-material/TouchAppOutlined';
 import { CircularProgress } from '@mui/material';
 import { useContext } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   OrderDetailsComponent,
   OrdersListComponent,
@@ -11,7 +13,8 @@ import { useOrderDeepLink } from '../../hooks/useOrderDeepLink';
 import { useOrdersPaneScroll } from '../../hooks/useOrdersPaneScroll';
 
 const DashboardPage = () => {
-  const { selectedOrder, isLoading } = useContext(OrdersContext);
+  const { t } = useTranslation();
+  const { orders, selectedOrder, isLoading } = useContext(OrdersContext);
   const linkActivation = useOrderDeepLink();
   const ordersPaneRef = useOrdersPaneScroll(linkActivation);
 
@@ -27,9 +30,18 @@ const DashboardPage = () => {
         <div className="orders-pane" ref={ordersPaneRef} tabIndex={0}>
           <OrdersListComponent />
         </div>
-        {selectedOrder && (
-          <div className="details" key={selectedOrder.id} tabIndex={0}>
+        {selectedOrder ? (
+          <div className="details" key={selectedOrder.id}>
             <OrderDetailsComponent />
+          </div>
+        ) : (
+          <div className="empty-details">
+            {orders.length > 0 && (
+              <>
+                <TouchAppOutlinedIcon fontSize="large" />
+                <p>{t('select-order-hint')}</p>
+              </>
+            )}
           </div>
         )}
       </div>

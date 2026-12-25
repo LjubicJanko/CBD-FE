@@ -7,7 +7,6 @@ const FILTER_QUERY_KEYS: string[] = [
     ...orderPriorityArray,
     Q_PARAM.EXECUTION_STATUS,
     Q_PARAM.EXCLUDE_PAUSED,
-    Q_PARAM.DEADLINE,
     Q_PARAM.SEARCH_TERM,
     Q_PARAM.SORT_CRITERIA,
     Q_PARAM.SORT,

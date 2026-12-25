@@ -529,6 +529,7 @@
     "regular": "regular",
     "extensions": "extensions",
     "select-extension": "Select extension",
+    "select-order-hint": "Select an order from the list",
     "combine-extensions": "Combine extensions",
     "no-extensions-available": "No extensions available to combine",
     "use-all": "Use all",
