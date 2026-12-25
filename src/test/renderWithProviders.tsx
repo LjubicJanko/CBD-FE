@@ -11,6 +11,7 @@ type Options = {
     roles?: string[];
     features?: string[];
     token?: string;
+    superadmin?: boolean;
     url?: string;
 };
 
@@ -21,6 +22,7 @@ export const renderWithProviders = (
         roles = [],
         features = ['orders'],
         token = 'token',
+        superadmin = false,
         url = '/',
     }: Options = {}
 ) => {
@@ -30,6 +32,7 @@ export const renderWithProviders = (
         privileges,
         roles,
         features,
+        superadmin,
     } as unknown as Omit<AuthData, 'token'>;
 
     const result = render(
