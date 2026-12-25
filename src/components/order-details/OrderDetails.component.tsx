@@ -396,8 +396,7 @@ const OrderDetailsComponent = () => {
       },
       {
         show:
-          privileges.canEditData &&
-          privileges.canCancelOrder &&
+          isAdmin &&
           !!selectedOrder?.extension &&
           selectedOrder?.executionStatus === OrderExecutionStatusEnum.ACTIVE,
         label: t('combine-extensions'),
@@ -414,7 +413,6 @@ const OrderDetailsComponent = () => {
       isPaused,
       openConfirmModal,
       privileges.canCancelOrder,
-      privileges.canEditData,
       privileges.canPauseOrder,
       selectedOrder?.executionStatus,
       selectedOrder?.extension,

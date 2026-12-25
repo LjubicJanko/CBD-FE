@@ -16,7 +16,7 @@ const OpenOrder = ({ id }: { id: number }) => {
     return selectedOrder && <OrderInfoForm />;
 };
 
-const renameAndSave = async (overrides: Partial<Order>, roles: string[]) => {
+const renameOrder = async (overrides: Partial<Order>, roles: string[]) => {
     const order = buildOrder({
         printFilesUrl: 'https://files.example.com/42',
         ...overrides,
@@ -34,7 +34,14 @@ const renameAndSave = async (overrides: Partial<Order>, roles: string[]) => {
         { roles }
     );
     await user.type(await screen.findByLabelText('Order name'), ' XL');
-    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    return { user, update };
+};
+
+const saveButton = () => screen.getByRole('button', { name: 'Save changes' });
+
+const renameAndSave = async (overrides: Partial<Order>, roles: string[]) => {
+    const { user, update } = await renameOrder(overrides, roles);
+    await user.click(saveButton());
     await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
     return update.mock.calls[0][0];
 };
@@ -55,11 +62,48 @@ describe('Order info form: update payload', () => {
                 id: 42,
                 name: 'Jerseys XL',
                 acquisitionCost: 100,
-                salePrice: 200,
                 plannedEndingDate: '2026-12-10',
             });
         }
     );
+
+    it('an admin sends the sale price', async () => {
+        const payload = await renameAndSave({}, ADMIN);
+        expect(payload.salePrice).toBe(200);
+    });
+
+    it('an admin sends a retyped sale price as a number', async () => {
+        const { user, update } = await renameOrder({}, ADMIN);
+        const salePrice = screen.getByLabelText('Sale price');
+        await user.clear(salePrice);
+        await user.type(salePrice, '250');
+        await user.click(saveButton());
+
+        await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
+        expect(update.mock.calls[0][0].salePrice).toBe(250);
+    });
+
+    it.each([200, null])(
+        'a non-admin saves without a sale price when the order has %s',
+        async (salePrice) => {
+            const payload = await renameAndSave({ salePrice }, MANAGER);
+            expect(payload.name).toBe('Jerseys XL');
+            expect(payload).not.toHaveProperty('salePrice');
+        }
+    );
+
+    it('an admin cannot save without a sale price', async () => {
+        const { user, update } = await renameOrder({}, ADMIN);
+        expect(saveButton()).toBeEnabled();
+
+        await user.clear(screen.getByLabelText('Sale price'));
+
+        expect(
+            await screen.findByText('Sale price is a required field.')
+        ).toBeInTheDocument();
+        expect(saveButton()).toBeDisabled();
+        expect(update).not.toHaveBeenCalled();
+    });
 
     it('an admin sends the note and whether it is internal', async () => {
         expect(
