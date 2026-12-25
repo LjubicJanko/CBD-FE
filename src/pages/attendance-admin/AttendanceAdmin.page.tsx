@@ -27,22 +27,17 @@ import classNames from 'classnames';
 import dayjs from 'dayjs';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  attendanceService,
-  locationService,
-  profileService,
-} from '../../api';
-import { AttendanceSession } from '../../types/Attendance';
+import { attendanceService, locationService } from '../../api';
+import { AttendanceEmployee, AttendanceSession } from '../../types/Attendance';
 import { WorkLocation } from '../../types/WorkLocation';
 import { usePrivileges } from '../../hooks/usePrivileges';
 import SnackbarContext from '../../store/SnackbarProvider/Snackbar.context';
-import AttendanceEditDialog, {
-  UserOption,
-} from './AttendanceEditDialog.component';
+import AttendanceEditDialog from './AttendanceEditDialog.component';
 import * as Styled from './AttendanceAdmin.styles';
 import { DATE_FORMAT, formatDateTime } from '../../util/date';
 
 const PAGE_SIZE = 20;
+const MAX_PINNED_OPEN_SESSIONS = 100;
 
 const formatDuration = (seconds: number | null): string => {
   if (seconds === null) return '-';
@@ -62,12 +57,9 @@ const AttendanceAdminPage = () => {
   const [totalPages, setTotalPages] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
 
-  const [users, setUsers] = useState<UserOption[]>([]);
+  const [users, setUsers] = useState<AttendanceEmployee[]>([]);
   const [locations, setLocations] = useState<WorkLocation[]>([]);
 
-  // Attendance is a daily operational view, so the page is day-at-a-time:
-  // `day` (YYYY-MM-DD) drives the main list and defaults to today. The admin
-  // steps through days; user/location/open-only filters compose on top.
   const today = dayjs().format('YYYY-MM-DD');
   const [day, setDay] = useState(today);
   const [filterUser, setFilterUser] = useState<number | ''>('');
@@ -82,18 +74,11 @@ const AttendanceAdminPage = () => {
   const fetchRows = useCallback(async () => {
     setLoading(true);
     try {
-      // Guard against NaN (e.g. a user option with no id) ever reaching the
-      // query string, the BE 500s on `userId=NaN`.
-      const userId =
-        typeof filterUser === 'number' && !Number.isNaN(filterUser)
-          ? filterUser
-          : undefined;
+      const userId = filterUser === '' ? undefined : filterUser;
       const locationId = filterLocation === '' ? undefined : filterLocation;
       const scope = { userId, locationId };
 
       if (filterOpenOnly) {
-        // "Open only" ignores the day entirely, show everyone currently on
-        // the clock, paginated.
         const response = await attendanceService.list({
           ...scope,
           openOnly: true,
@@ -106,10 +91,6 @@ const AttendanceAdminPage = () => {
         return;
       }
 
-      // Day view: the selected day's sessions, with any currently-open
-      // sessions pinned on top (even if they checked in on another day) so an
-      // employee still on the clock is never missing. Open sessions are only
-      // fetched/pinned on the first page to avoid repeating them across pages.
       const [dayResp, openResp] = await Promise.all([
         attendanceService.list({ ...scope, date: day, page, size: PAGE_SIZE }),
         page === 0
@@ -117,15 +98,13 @@ const AttendanceAdminPage = () => {
               ...scope,
               openOnly: true,
               page: 0,
-              size: 100,
+              size: MAX_PINNED_OPEN_SESSIONS,
             })
           : Promise.resolve(null),
       ]);
 
       const openSessions = openResp?.data ?? [];
       const openIds = new Set(openSessions.map((s) => s.id));
-      // Drop the day's rows that are already in the pinned open set (an open
-      // session that checked in today would otherwise appear twice).
       const dayRows = dayResp.data.filter((s) => !openIds.has(s.id));
 
       setRows(page === 0 ? [...openSessions, ...dayRows] : dayRows);
@@ -139,26 +118,8 @@ const AttendanceAdminPage = () => {
     }
   }, [day, filterUser, filterLocation, filterOpenOnly, page, showSnackbar, t]);
 
-  // Load the user + location dropdown options once. Locations get re-listed by
-  // their own page; we accept a small chance of staleness here in exchange for
-  // not refetching on every filter change.
   useEffect(() => {
-    profileService
-      .getAllUsers()
-      // Normalize the user id from either `id` or `userId`, and drop any option
-      // without a numeric id so the filter can never send `userId=NaN`.
-      .then((data: Array<Partial<UserOption> & { userId?: number }>) =>
-        setUsers(
-          data
-            .map((u) => ({
-              id: (u.id ?? u.userId) as number,
-              fullName: u.fullName ?? u.username ?? '',
-              username: u.username ?? '',
-            }))
-            .filter((u) => Number.isFinite(u.id))
-        )
-      )
-      .catch(console.error);
+    attendanceService.getEmployees().then(setUsers).catch(console.error);
     locationService.list().then(setLocations).catch(console.error);
   }, []);
 
@@ -166,8 +127,6 @@ const AttendanceAdminPage = () => {
     fetchRows();
   }, [fetchRows]);
 
-  // Any filter/day change resets to the first page so we never land on an
-  // out-of-range page from the previous query.
   const goToDay = useCallback((next: string) => {
     setDay(next);
     setPage(0);
@@ -199,8 +158,6 @@ const AttendanceAdminPage = () => {
 
   const handleSaved = useCallback(
     (saved: AttendanceSession) => {
-      // For create: just refetch. For edit: splice in place so the user keeps
-      // their place in the table.
       if (dialogMode === 'create') {
         fetchRows();
       } else {
