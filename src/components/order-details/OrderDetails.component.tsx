@@ -30,6 +30,7 @@ import { orderService } from '../../api';
 import { usePrivileges } from '../../hooks/usePrivileges';
 import useResponsiveWidth from '../../hooks/useResponsiveWidth';
 import { useSnackbar } from '../../hooks/useSnackbar';
+import { useSubmitLock } from '../../hooks/useSubmitLock';
 import { useIsCompanyAdmin } from '../../hooks/useRole';
 import OrdersContext from '../../store/OrdersProvider/Orders.context';
 import {
@@ -37,6 +38,7 @@ import {
   OrderExecutionStatusEnum,
   OrderStatusEnum,
 } from '../../types/Order';
+import { isRefusalShownByApiClient } from '../../util/apiError';
 import { xxsMax } from '../../util/breakpoints';
 import { extensionStatuses, statuses } from '../../util/util';
 import ConfirmModal, {
@@ -119,6 +121,12 @@ const OrderDetailsComponent = () => {
   const { showSnackbar } = useSnackbar();
 
   const isAdmin = useIsCompanyAdmin();
+
+  const {
+    isLocked: isDeleting,
+    acquire: startDelete,
+    release: finishDelete,
+  } = useSubmitLock();
 
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
   const [isCombineModalOpen, setIsCombineModalOpen] = useState(false);
@@ -308,7 +316,7 @@ const OrderDetailsComponent = () => {
   );
 
   const handleDeleteOrder = useCallback(async () => {
-    if (!selectedOrder?.id) return;
+    if (!selectedOrder?.id || !startDelete()) return;
     try {
       await orderService.deleteOrder(selectedOrder.id);
       showSnackbar(t('order-deleted'), 'success');
@@ -316,8 +324,15 @@ const OrderDetailsComponent = () => {
       setSelectedOrder(null);
     } catch (error) {
       console.error(error);
+      if (!isRefusalShownByApiClient(error)) {
+        showSnackbar(t('order-delete-failed'), 'error');
+      }
+    } finally {
+      finishDelete();
     }
   }, [
+    finishDelete,
+    startDelete,
     removeOrderInOverviewList,
     selectedOrder,
     setSelectedOrder,
@@ -624,7 +639,12 @@ const OrderDetailsComponent = () => {
           onClose={toggleStatusModal}
         />
       )}
-      <ConfirmModal {...confirmModalProps} />
+      <ConfirmModal
+        {...confirmModalProps}
+        confirmDisabled={
+          isDeleting && confirmModalProps.text === t('delete-confirm')
+        }
+      />
       {expectedDateRequest !== null && (
         <ReactivateModal
           text={t(EXPECTED_DATE_TEXT_KEYS[expectedDateRequest])}

@@ -209,6 +209,8 @@
     "status-changed": "Successfuly changed status",
     "order-deleted": "Successfully deleted",
     "order-created": "Order successfully created",
+    "order-create-failed": "Could not create the order. Please try again.",
+    "order-delete-failed": "Could not delete the order. Please try again.",
     "user-created": "User successfully created",
     "password-changed": "Password successfully changed",
     "reports-description": "Date range filters apply to all sections below. Select a period to see order stats and status durations for that time frame.",
