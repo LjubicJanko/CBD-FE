@@ -2,6 +2,7 @@ import {
   AttendanceAdminCreate,
   AttendanceAdminPatch,
   AttendanceCheckRequest,
+  AttendanceEmployee,
   AttendanceFilters,
   AttendanceSession,
   CheckOutResponse,
@@ -26,7 +27,6 @@ const checkOut = async (
 
 const getCurrentSession = async (): Promise<CurrentSession | null> =>
   privateClient.get('/attendance/me/current').then((res) => {
-    // 204 No Content means there is no open session for the current user.
     if (res.status === 204) return null;
     return res.data;
   });
@@ -50,6 +50,9 @@ const list = async (
     })
     .then((res) => res.data);
 
+const getEmployees = async (): Promise<AttendanceEmployee[]> =>
+  privateClient.get('/attendance/employees').then((res) => res.data);
+
 const createManual = async (
   data: AttendanceAdminCreate
 ): Promise<AttendanceSession> =>
@@ -61,8 +64,6 @@ const patchSession = async (
 ): Promise<AttendanceSession> =>
   privateClient.patch(`/attendance/${id}`, data).then((res) => res.data);
 
-// Public, no auth header, so the scan landing page can render the location
-// name before the caller has necessarily logged in.
 const getScanLocation = async (
   tenantSlug: string,
   token: string
@@ -71,8 +72,6 @@ const getScanLocation = async (
     .get(`/attendance/scan/${tenantSlug}/${token}`)
     .then((res) => res.data);
 
-// Authenticated. Toggles automatically server-side: checks in if the caller
-// has no open session, checks out if they do.
 const scan = async (token: string, data: ScanRequest): Promise<ScanResult> =>
   privateClient.post(`/attendance/scan/${token}`, data).then((res) => res.data);
 
@@ -81,6 +80,7 @@ export default {
   checkOut,
   getCurrentSession,
   list,
+  getEmployees,
   createManual,
   patchSession,
   getScanLocation,

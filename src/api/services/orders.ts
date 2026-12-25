@@ -217,8 +217,10 @@ const deletePayment = async (id: number, paymentId: number) =>
 const createOrderExtension = async (tenantSlug: string, data: OrderExtensionReqDto) =>
   client.post(`/orderExtend/${tenantSlug}/create`, data).then((res) => res.data);
 
-const editContactInfo = async(tenantSlug: string, trackingId: string, data: ContactInfoData) =>
-  client.put(`/orderExtend/${tenantSlug}/editContactInfo/${trackingId}`, data).then((res) => res.data);
+const editContactInfo = async (id: number, data: ContactInfoData) =>
+  privateClient
+    .put(`/orders/editContactInfo/${id}`, data)
+    .then((res) => res.data);
 
 const editExtension = async (tenantSlug: string, trackingId: string, data: OrderExtensionReqDto) =>
   client.put(`/orderExtend/${tenantSlug}/edit/${trackingId}`, data).then((res) => res.data);
