@@ -16,6 +16,7 @@ import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
 import CallMergeIcon from '@mui/icons-material/CallMerge';
 import { Rating, Tooltip } from '@mui/material';
 import { formatDate } from '../../util/date';
+import { useIsCompanyAdmin } from '../../hooks/useRole';
 
 const deadlineMarkers: Record<
   DeadlineStatus,
@@ -44,6 +45,7 @@ const OrderCardComponent = ({
   onClick,
 }: OrderCardComponentProps) => {
   const { t } = useTranslation();
+  const isAdmin = useIsCompanyAdmin();
 
   const deadlineMarker =
     order.deadlineStatus && deadlineMarkers[order.deadlineStatus];
@@ -136,10 +138,12 @@ const OrderCardComponent = ({
             <p>{formatDate(order.dateWhenMovedToDone)}</p>
           </div>
         )}
-        <div className="order-card__footer__info">
-          <p>{t('amountLeftToPay')}</p>
-          <p>{order.amountLeftToPay} RSD</p>
-        </div>
+        {isAdmin && (
+          <div className="order-card__footer__info">
+            <p>{t('amountLeftToPay')}</p>
+            <p>{order.amountLeftToPay} RSD</p>
+          </div>
+        )}
         {order.postalService && (
           <div className="order-card__footer__info">
             <p>{t('postal-service')}</p>

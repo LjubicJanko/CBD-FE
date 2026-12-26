@@ -1,7 +1,8 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildOrder } from '../../test/orderFixtures';
+import { renderWithProviders } from '../../test/renderWithProviders';
 import { declarationsOfElement } from '../../test/styleRules';
 import { Order } from '../../types/Order';
 import theme from '../../styles/theme';
@@ -16,14 +17,35 @@ class NoopResizeObserver {
 const LATE = 'Past the expected completion date';
 const AT_RISK = 'Expected completion date is close';
 
-const renderCard = (overrides: Partial<Order>) =>
-    render(<OrderCardComponent order={buildOrder(overrides)} />);
-
-describe('Late order warnings: order card marker', () => {
-    beforeEach(() => {
-        vi.stubGlobal('ResizeObserver', NoopResizeObserver);
+const renderCard = (overrides: Partial<Order>, roles: string[] = []) =>
+    renderWithProviders(<OrderCardComponent order={buildOrder(overrides)} />, {
+        roles,
     });
 
+beforeEach(() => {
+    vi.stubGlobal('ResizeObserver', NoopResizeObserver);
+});
+
+describe('Order card: left to pay', () => {
+    it('is shown to an admin', () => {
+        renderCard({ amountLeftToPay: 5001 }, ['company_admin']);
+
+        expect(screen.getByText('Left to pay:')).toBeInTheDocument();
+        expect(screen.getByText('5001 RSD')).toBeInTheDocument();
+    });
+
+    it.each([5001, null])(
+        'is hidden from staff when the order has %s',
+        (amountLeftToPay) => {
+            renderCard({ amountLeftToPay }, ['manager']);
+
+            expect(screen.queryByText('Left to pay:')).not.toBeInTheDocument();
+            expect(screen.queryByText(/RSD/)).not.toBeInTheDocument();
+        }
+    );
+});
+
+describe('Late order warnings: order card marker', () => {
     it.each([
         ['LATE', LATE, theme.ERROR, 'ReportProblemIcon'],
         ['AT_RISK', AT_RISK, theme.WARNING, 'AccessTimeFilledIcon'],

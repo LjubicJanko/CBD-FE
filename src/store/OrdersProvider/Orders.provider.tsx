@@ -160,6 +160,20 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
     [mergeOrderIntoState]
   );
 
+  const reloadOrder = useCallback(
+    async (orderId: number) => {
+      const orderVersion = orderVersionRef.current;
+      const paymentsVersion = paymentsVersionRef.current;
+      const response = await orderService.getOrder(orderId);
+      const isStale =
+        orderVersion !== orderVersionRef.current ||
+        paymentsVersion !== paymentsVersionRef.current;
+      if (isStale) return;
+      mergeOrderIntoState(response, false);
+    },
+    [mergeOrderIntoState]
+  );
+
   const updatePaymentInOverview = useCallback(
     (orderId: number, paymentResponse: UpdatePaymentsResponse) => {
       orderVersionRef.current += 1;
@@ -328,6 +342,7 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
       selectedOrderError,
       linkedHistoryId,
       applyOrderResponse,
+      reloadOrder,
       removeOrderInOverviewList,
       fetchOrders,
       refreshOrdersAfterStatusChange,
@@ -350,6 +365,7 @@ const OrdersProvider: React.FC<PropsWithChildren> = (props) => {
       selectedOrderError,
       linkedHistoryId,
       applyOrderResponse,
+      reloadOrder,
       removeOrderInOverviewList,
       fetchOrders,
       refreshOrdersAfterStatusChange,

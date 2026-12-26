@@ -120,6 +120,7 @@
     "SHIPPED-disclaimer": "Konačno! Vaša porudžbina je upravo poslata i uskoro možete\nočekivati kurira da Vas kontaktira. Ovaj proces može da potraje\ndo 1 dan. Status će biti automatski promenjen kada se pređe\nna sledeći korak.",
     "DONE-disclaimer": "Konačno u Vašim rukama! Potrudili smo se da porudžbinu\ndostavimo u što kraćem roku. Nadamo se da ste zadovoljni,\nradujemo se da čujemo utiske!",
     "status-change-failed": "Promena statusa nije uspela. Pokušajte sa drugim prelazom ili ponovo.",
+    "status-change-conflict": "Porudžbina je već prebačena na drugi korak. Proverite trenutni korak pre sledećeg prebacivanja.",
     "orderDetails": {
         "title": "Detalji porudžbine",
         "name": "Naziv:",

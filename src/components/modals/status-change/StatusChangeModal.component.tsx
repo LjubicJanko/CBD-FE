@@ -1,6 +1,7 @@
 import { useFormik } from 'formik';
 import * as Styled from './StatusChangeModal.styles';
-import { useCallback, useContext } from 'react';
+import { useCallback, useContext, useRef, useState } from 'react';
+import axios from 'axios';
 import {
   Button,
   FormControl,
@@ -44,8 +45,10 @@ const StatusChangeModal = ({
   onClose,
 }: StatusChangeModalProps) => {
   const { t } = useTranslation();
-  const { applyOrderResponse } = useContext(OrdersContext);
+  const { applyOrderResponse, reloadOrder } = useContext(OrdersContext);
   const { showSnackbar } = useSnackbar();
+  const [isSending, setIsSending] = useState(false);
+  const isSendingRef = useRef(false);
   const initialValues: StatusData = {
     closingComment: '',
     postalCode: '',
@@ -61,21 +64,43 @@ const StatusChangeModal = ({
 
   const onSubmit = useCallback(
     async (statusData: StatusData) => {
+      if (isSendingRef.current) return;
+      isSendingRef.current = true;
+      setIsSending(true);
       try {
         const trimmedUrl = statusData.printFilesUrl?.trim();
         const response: OrderMutationResponse =
           await orderService.changeStatus(orderId, {
             ...statusData,
+            expectedStatus: currentStatus,
             printFilesUrl: canAttachPrintFiles && trimmedUrl ? trimmedUrl : null,
           });
         applyOrderResponse(response);
         onClose();
       } catch (error) {
         console.error(error);
-        showSnackbar(t('status-change-failed'), 'error');
+        if (axios.isAxiosError(error) && error.response?.status === 409) {
+          onClose();
+          showSnackbar(t('status-change-conflict'), 'error');
+          await reloadOrder(orderId).catch(console.error);
+        } else {
+          showSnackbar(t('status-change-failed'), 'error');
+        }
+      } finally {
+        isSendingRef.current = false;
+        setIsSending(false);
       }
     },
-    [onClose, orderId, canAttachPrintFiles, applyOrderResponse, showSnackbar, t]
+    [
+      onClose,
+      orderId,
+      currentStatus,
+      canAttachPrintFiles,
+      applyOrderResponse,
+      reloadOrder,
+      showSnackbar,
+      t,
+    ]
   );
 
   const validationSchema = Yup.object({
@@ -110,6 +135,7 @@ const StatusChangeModal = ({
       title={t('move-to-next-state')}
       className="status-change-modal"
       isOpen={isOpen}
+      showClose={!isSending}
       onClose={() => {
         formik.resetForm();
         onClose();
@@ -196,7 +222,7 @@ const StatusChangeModal = ({
           fullWidth
           size="medium"
           type="submit"
-          disabled={!formik.isValid}
+          disabled={!formik.isValid || isSending}
           className="submit-button"
         >
           {t('move-to', { STATUS: t(nextStatus) })}

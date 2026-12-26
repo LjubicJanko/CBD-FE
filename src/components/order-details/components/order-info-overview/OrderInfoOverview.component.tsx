@@ -80,8 +80,15 @@ const OrderInfoOverview = ({ selectedOrder }: OrderInfoOverviewProps) => {
                     label: t('acquisition-cost'),
                     value: selectedOrder?.acquisitionCost,
                 },
-                { label: t('sale-price'), value: selectedOrder?.salePrice },
-                ...(selectedOrder?.legalEntity
+                ...(isAdmin
+                    ? [
+                          {
+                              label: t('sale-price'),
+                              value: selectedOrder?.salePrice,
+                          },
+                      ]
+                    : []),
+                ...(isAdmin && selectedOrder?.legalEntity
                     ? [
                           {
                               label: t('sale-price-taxed'),
@@ -89,15 +96,23 @@ const OrderInfoOverview = ({ selectedOrder }: OrderInfoOverviewProps) => {
                           },
                       ]
                     : []),
-                {
-                    label: t('price-difference'),
-                    value: selectedOrder?.priceDifference,
-                },
+                ...(isAdmin
+                    ? [
+                          {
+                              label: t('price-difference'),
+                              value: selectedOrder?.priceDifference,
+                          },
+                      ]
+                    : []),
                 { label: t('paid'), value: selectedOrder?.amountPaid },
-                {
-                    label: t('left-to-pay'),
-                    value: selectedOrder?.amountLeftToPay,
-                },
+                ...(isAdmin
+                    ? [
+                          {
+                              label: t('left-to-pay'),
+                              value: selectedOrder?.amountLeftToPay,
+                          },
+                      ]
+                    : []),
                 {
                     label: t('expected'),
                     value: formatDate(
@@ -139,6 +154,7 @@ const OrderInfoOverview = ({ selectedOrder }: OrderInfoOverviewProps) => {
             ].filter(Boolean) as OrderInfoConfigType[],
         [
             t,
+            isAdmin,
             isNoteVisible,
             isInternalNote,
             note,

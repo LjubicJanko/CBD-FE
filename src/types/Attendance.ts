@@ -46,6 +46,12 @@ export type AttendanceSession = {
   durationSeconds: number | null;
 };
 
+export type AttendanceEmployee = {
+  id: number;
+  fullName: string;
+  username: string;
+};
+
 export type AttendanceFilters = {
   date?: string;
   from?: string;
@@ -72,8 +78,6 @@ export type AttendanceAdminPatch = {
   notes?: string;
 };
 
-// Public, unauthenticated, just enough to render the confirm-screen chrome
-// before the caller has necessarily logged in.
 export type ScanLocationInfo = {
   locationName: string;
 };
