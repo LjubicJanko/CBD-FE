@@ -78,8 +78,6 @@ const IdTrackingPage = () => {
             setTenantError(false);
             return;
         }
-        // Defensive: don't fire a doomed lookup for a slug that collides
-        // with an FE route, go straight to the not-found state.
         if (isReservedSlug(tenantSlug)) {
             setTenant(null);
             setTenantLoading(false);
@@ -228,17 +226,13 @@ const IdTrackingPage = () => {
             </Styled.IdTrackingContainer>
         );
 
-    // Premium gating: tracking is meaningful only when the tenant has a module
-    // that produces trackable ids, `orders` or `order-extension`. A tenant with
-    // neither (e.g. attendance-only) shows the not-found state so the feature
-    // leaves no trace, even via a direct /track link. The backend enforces this
-    // too. The legacy no-slug /track has no tenant context, so it's left alone.
-    if (
+    const tenantHasNoTrackableModule =
         tenantSlug &&
         tenant &&
         !tenant.features?.includes(Feature.ORDERS) &&
-        !tenant.features?.includes(Feature.ORDER_EXTENSION)
-    )
+        !tenant.features?.includes(Feature.ORDER_EXTENSION);
+
+    if (tenantHasNoTrackableModule)
         return (
             <Styled.IdTrackingContainer className="id-tracking">
                 <NoContent message={t('home.tenantNotFound')} />
@@ -257,12 +251,10 @@ const IdTrackingPage = () => {
             <Styled.IdTrackingDetailsContainer className="id-tracking-details">
                 {tenantBrand}
                 <PageBanner page="ID_TRACKING" />
-                {/* Order Status */}
                 <div className="id-tracking-details__status">
                     {`Status: ${t(order.status)}`}
                 </div>
 
-                {/* Stepper */}
                 <div className="id-tracking-details__stepper">
                     <div className="id-tracking-details__stepper--title">
                         <span>
@@ -317,7 +309,6 @@ const IdTrackingPage = () => {
                     </div>
                 </div>
 
-                {/* Status Info */}
                 <div className="id-tracking-details__status-info">
                     <img
                         src={`/${order.status}.png`}
@@ -329,7 +320,7 @@ const IdTrackingPage = () => {
                     </div>
                 </div>
 
-                {isEditing && isPendingExtension ? (
+                {isEditing && order.editable ? (
                     <form onSubmit={formik.handleSubmit} className="id-tracking-details__edit-form">
                         <div className="id-tracking-details__edit-form__header">
                             <p className="id-tracking-details__edit-form__header--title">
@@ -451,7 +442,7 @@ const IdTrackingPage = () => {
                         <div className="id-tracking-details__order-info">
                             <p className="id-tracking-details__order-info--title">
                                 {t('orderDetails.title')}
-                                {isPendingExtension && (
+                                {order.editable && (
                                     <IconButton
                                         onClick={() => setIsEditing(true)}
                                         className="id-tracking-details__edit-btn"
