@@ -5,6 +5,7 @@ import {
   CreateOrder,
   GetAllPaginatedResponse,
   OrderExecutionStatus,
+  OrderStatus,
   OrderUpdatePayload,
 } from '../../types/Order';
 import { NewPayment, Payment } from '../../types/Payment';
@@ -127,12 +128,16 @@ const fetchPaginated = async (props: FetchPaginatedProps) =>
     })
     .then((res) => res.data as GetAllPaginatedResponse);
 
-const changeStatus = async (id?: number, statusData?: StatusData) => {
+const changeStatus = async (
+  id?: number,
+  statusData?: StatusData & { expectedStatus: OrderStatus }
+) => {
   const {
     closingComment = '',
     postalCode = '',
     postalService = '',
     printFilesUrl,
+    expectedStatus,
   } = statusData ?? {};
 
   return privateClient
@@ -141,6 +146,7 @@ const changeStatus = async (id?: number, statusData?: StatusData) => {
       postalCode,
       postalService,
       printFilesUrl: printFilesUrl ?? null,
+      expectedStatus,
     })
     .then((res) => res.data);
 };

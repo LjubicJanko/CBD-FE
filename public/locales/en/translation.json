@@ -120,6 +120,7 @@
     "SHIPPED-disclaimer": "Finally! Your order has been shipped, and you can expect\ncontact from the courier soon. This process can take up to\n1 day. The status will be automatically updated once the next step begins.",
     "DONE-disclaimer": "Finally in your hands! We made every effort to deliver\nyour order as quickly as possible. We hope you are satisfied\nand look forward to hearing your feedback!",
     "status-change-failed": "Could not change status. Please pick a different transition or try again.",
+    "status-change-conflict": "This order has already been moved to another stage. Check its current stage before moving it again.",
     "orderDetails": {
         "title": "Order Details",
         "name": "Name:",

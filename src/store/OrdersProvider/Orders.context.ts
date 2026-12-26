@@ -24,6 +24,7 @@ interface OrdersContext {
   linkedHistoryId: number | null;
   setLinkedHistoryId: Dispatch<SetStateAction<number | null>>;
   applyOrderResponse: (response: OrderMutationResponse) => void;
+  reloadOrder: (orderId: number) => Promise<void>;
   removeOrderInOverviewList: (orderToUpdate: Order) => void;
   fetchOrders: () => Promise<void>;
   refreshOrdersAfterStatusChange: () => Promise<void>;
@@ -50,6 +51,7 @@ export default createContext<OrdersContext>({
   linkedHistoryId: null,
   setLinkedHistoryId: () => {},
   applyOrderResponse: () => {},
+  reloadOrder: () => new Promise(() => {}),
   removeOrderInOverviewList: () => {},
   fetchOrders: () => new Promise(() => {}),
   refreshOrdersAfterStatusChange: () => new Promise(() => {}),
