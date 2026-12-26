@@ -20,6 +20,7 @@ import {
   OrderMutationResponse,
   orderPriorityArray,
   OrderPriorityEnum,
+  OrderUpdatePayload,
 } from '../../../../types/Order';
 import * as Styled from './OrderInfoForm.styles';
 import classNames from 'classnames';
@@ -53,13 +54,12 @@ const initialOrderData: Order = {
 };
 
 const buildOrderUpdatePayload = (
-  values: Order,
+  { salePrice, ...values }: Order,
   { isAdmin, isNoteVisible }: { isAdmin: boolean; isNoteVisible: boolean }
-): Order => {
-  const payload: Order = {
+): OrderUpdatePayload => {
+  const payload: OrderUpdatePayload = {
     ...values,
     acquisitionCost: Number(values.acquisitionCost),
-    salePrice: Number(values.salePrice),
     plannedEndingDate: dayjs(values.plannedEndingDate).format('YYYY-MM-DD'),
   };
   delete payload.printFilesUrl;
@@ -67,7 +67,10 @@ const buildOrderUpdatePayload = (
   delete payload.internalNote;
 
   if (isNoteVisible) payload.note = values.note ?? '';
-  if (isAdmin) payload.internalNote = !!values.internalNote;
+  if (isAdmin) {
+    payload.internalNote = !!values.internalNote;
+    payload.salePrice = Number(salePrice);
+  }
   return payload;
 };
 
@@ -83,10 +86,12 @@ const OrderInfoForm = () => {
   const validationSchema = Yup.object({
     name: Yup.string().required(t('validation.required.name')),
     description: Yup.string().required(t('validation.required.description')),
-    salePrice: Yup.number()
-      .positive(t('validation.invalid.sale-price'))
-      .required(t('validation.required.sale-price'))
-      .min(0),
+    ...(isAdmin && {
+      salePrice: Yup.number()
+        .positive(t('validation.invalid.sale-price'))
+        .required(t('validation.required.sale-price'))
+        .min(0),
+    }),
     acquisitionCost: Yup.number()
       .positive(t('validation.invalid.acquisition-cost'))
       .required(t('validation.required.acquisition-cost'))
@@ -230,35 +235,45 @@ const OrderInfoForm = () => {
           }
           onBlur={formik.handleBlur}
         />
-        <TextField
-          className="order-info__sale-price"
-          label={t('sale-price')}
-          type="number"
-          name="salePrice"
-          value={formik.values.salePrice ?? ''}
-          error={!!formik.errors.salePrice}
-          helperText={formik.errors.salePrice ?? ''}
-          onChange={(e) =>
-            formik.setFieldValue(
-              'salePrice',
-              e.target.value === '' ? undefined : e.target.value
-            )
-          }
-          onBlur={formik.handleBlur}
-        />
+        {isAdmin && (
+          <TextField
+            className="order-info__sale-price"
+            label={t('sale-price')}
+            type="number"
+            name="salePrice"
+            value={formik.values.salePrice ?? ''}
+            error={!!formik.errors.salePrice}
+            helperText={formik.errors.salePrice ?? ''}
+            onChange={(e) =>
+              formik.setFieldValue(
+                'salePrice',
+                e.target.value === '' ? undefined : e.target.value
+              )
+            }
+            onBlur={formik.handleBlur}
+          />
+        )}
         <dl className="order-info__calculations">
-          {selectedOrder?.legalEntity && (
+          {isAdmin && selectedOrder?.legalEntity && (
             <>
               <dt>{t('sale-price-taxed')}:</dt>
               <dd>{selectedOrder?.salePriceWithTax} RSD</dd>
             </>
           )}
-          <dt>{t('price-difference')}:</dt>
-          <dd>{selectedOrder?.priceDifference} RSD</dd>
+          {isAdmin && (
+            <>
+              <dt>{t('price-difference')}:</dt>
+              <dd>{selectedOrder?.priceDifference} RSD</dd>
+            </>
+          )}
           <dt>{t('paid')}:</dt>
           <dd>{selectedOrder?.amountPaid} RSD</dd>
-          <dt>{t('left-to-pay')}:</dt>
-          <dd>{selectedOrder?.amountLeftToPay} RSD</dd>
+          {isAdmin && (
+            <>
+              <dt>{t('left-to-pay')}:</dt>
+              <dd>{selectedOrder?.amountLeftToPay} RSD</dd>
+            </>
+          )}
           <dt>{t('is-legal-entity')}:</dt>
           <dd>
             <FormControlLabel

@@ -161,4 +161,21 @@ describe('Show actual completion date on the tracking page', () => {
         expect(r.getByText('15.12.2026')).toBeInTheDocument();
         expect(r.queryByText('20.11.2026')).not.toBeInTheDocument();
     });
+
+    it.each([
+        { legalEntity: false, shown: '5001' },
+        { legalEntity: true, shown: '6001' },
+    ])(
+        'Amount left to pay is $shown when legal entity is $legalEntity',
+        async ({ legalEntity, shown }) => {
+            await renderTracking({
+                legalEntity,
+                amountLeftToPay: 5001,
+                amountLeftToPayWithTax: 6001,
+            });
+            expect(
+                screen.getByText('Amount Left to Pay:').parentElement
+            ).toHaveTextContent(`Amount Left to Pay:${shown}`);
+        }
+    );
 });

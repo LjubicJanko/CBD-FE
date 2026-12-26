@@ -4,8 +4,8 @@ import {
   ContactInfoData,
   CreateOrder,
   GetAllPaginatedResponse,
-  Order,
   OrderExecutionStatus,
+  OrderUpdatePayload,
 } from '../../types/Order';
 import { NewPayment, Payment } from '../../types/Payment';
 import { ApiError } from '../../types/Response';
@@ -164,7 +164,7 @@ const searchOrders = async (props: SearchProps) =>
 const createOrder = async (data: CreateOrder) =>
   privateClient.post('/orders/create', data).then((res) => res.data);
 
-const updateOrder = async (order: Order) =>
+const updateOrder = async (order: OrderUpdatePayload) =>
   privateClient.put(`/orders/${order.id}`, order).then((res) => res.data);
 
 const changeExecutionStatus = async (

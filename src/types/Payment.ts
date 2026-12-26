@@ -15,6 +15,6 @@ export type NewPayment = Omit<Payment, 'id' | 'paymentMethod'> & {
 
 export type UpdatePaymentsResponse = {
   amountPaid: number;
-  amountLeftToPay: number;
+  amountLeftToPay: number | null;
   payments: Payment[];
 };

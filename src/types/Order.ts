@@ -97,7 +97,7 @@ export type OrderOverview = {
   plannedEndingDate: string | null;
   deadlineStatus: DeadlineStatus | null;
   dateWhenMovedToDone?: string;
-  amountLeftToPay?: number;
+  amountLeftToPay?: number | null;
   postalCode?: string;
   postalService?: string;
   extension?: boolean;
@@ -116,21 +116,25 @@ export type Order = {
   executionStatus: OrderExecutionStatus;
   statusHistory: OrderStatusHistory[];
   acquisitionCost: number;
-  salePrice: number;
-  salePriceWithTax?: number;
+  salePrice: number | null;
+  salePriceWithTax?: number | null;
   legalEntity: boolean;
   postalService: string;
   postalCode: string;
   plannedEndingDate: string | null;
   deadlineStatus: DeadlineStatus | null;
   amountPaid: number;
-  amountLeftToPay: number;
+  amountLeftToPay: number | null;
   payments?: Payment[] | null;
   pausingComment: string;
-  priceDifference?: number;
+  priceDifference?: number | null;
   extension?: boolean;
   contactInfo?: ContactInfoData;
   printFilesUrl?: string | null;
+};
+
+export type OrderUpdatePayload = Omit<Order, 'salePrice'> & {
+  salePrice?: number;
 };
 
 export type OrderMutationResponse = Omit<Order, 'amountPaid' | 'payments'> & {
