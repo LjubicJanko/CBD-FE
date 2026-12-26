@@ -25,7 +25,7 @@ const NotificationsPage = () => {
         page,
         perPage: NOTIFICATIONS_PAGE_SIZE,
         unreadOnly,
-        onPageChange: setPage,
+        onPagePastEnd: setPage,
     });
 
     const handleOpen = useCallback(

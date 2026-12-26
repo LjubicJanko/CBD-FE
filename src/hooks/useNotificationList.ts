@@ -3,26 +3,28 @@ import { useTranslation } from 'react-i18next';
 import { notificationService } from '../api';
 import NotificationsContext from '../store/NotificationsProvider/Notifications.context';
 import { AppNotification } from '../types/Notification';
+import { PaginatedResponse } from '../types/Response';
 import { useSnackbar } from './useSnackbar';
 
 type Options = {
     page: number;
     perPage: number;
     unreadOnly: boolean;
-    /** Called to step back a page when the current one becomes empty. */
-    onPageChange?: (page: number) => void;
+    onPagePastEnd?: (lastPage: number) => void;
 };
 
-/**
- * Loads one page of notifications and keeps it in sync with the actions the
- * list offers (read/unread, delete, mark all, delete all read). The unread
- * count lives in NotificationsContext; failures surface through the snackbar.
- */
+type NotificationPage = PaginatedResponse<AppNotification[]>;
+
+const isPastEnd = ({ data, total }: NotificationPage, page: number) =>
+    data.length === 0 && page > 0 && total <= page;
+
+const lastPageOf = ({ total }: NotificationPage) => Math.max(total - 1, 0);
+
 export const useNotificationList = ({
     page,
     perPage,
     unreadOnly,
-    onPageChange,
+    onPagePastEnd,
 }: Options) => {
     const { t } = useTranslation();
     const { showSnackbar } = useSnackbar();
@@ -39,21 +41,24 @@ export const useNotificationList = ({
             .getNotifications(page, perPage, unreadOnly)
             .then((response) => {
                 if (cancelled) return;
+                if (onPagePastEnd && isPastEnd(response, page)) {
+                    onPagePastEnd(lastPageOf(response));
+                    return;
+                }
                 setItems(response.data);
                 setTotalPages(response.total);
+                setIsLoading(false);
             })
             .catch((error) => {
                 if (cancelled) return;
                 console.error(error);
                 showSnackbar(t('notifications.error'), 'error');
-            })
-            .finally(() => {
-                if (!cancelled) setIsLoading(false);
+                setIsLoading(false);
             });
         return () => {
             cancelled = true;
         };
-    }, [page, perPage, unreadOnly, showSnackbar, t]);
+    }, [page, perPage, unreadOnly, onPagePastEnd, showSnackbar, t]);
 
     const run = useCallback(
         async (
@@ -72,21 +77,19 @@ export const useNotificationList = ({
         [actions, showSnackbar, t]
     );
 
-    // Re-sync the page and pager with the server after an action that can
-    // change which rows belong here; steps back when the page ran out.
     const refetch = useCallback(async () => {
         const response = await notificationService.getNotifications(
             page,
             perPage,
             unreadOnly
         );
-        if (response.data.length === 0 && page > 0 && onPageChange) {
-            onPageChange(page - 1);
+        if (onPagePastEnd && isPastEnd(response, page)) {
+            onPagePastEnd(lastPageOf(response));
             return;
         }
         setItems(response.data);
         setTotalPages(response.total);
-    }, [page, perPage, unreadOnly, onPageChange]);
+    }, [page, perPage, unreadOnly, onPagePastEnd]);
 
     const setRead = useCallback(
         (notification: AppNotification, read: boolean) =>

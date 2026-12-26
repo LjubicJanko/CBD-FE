@@ -8,6 +8,7 @@ import { orderService, publicTenantService } from '../../api';
 import { getLogoAbsoluteUrl } from '../../api/services/platform';
 import { PublicTenant } from '../../api/services/publicTenant';
 import { useSnackbar } from '../../hooks/useSnackbar';
+import { useSubmitLock } from '../../hooks/useSubmitLock';
 import {
     OrderContactInfo,
     OrderExtensionReqDto,
@@ -34,6 +35,7 @@ type OrderExtensionData = {
 const OrderExtensionPage: React.FC = () => {
     const { t } = useTranslation();
     const { showSnackbar } = useSnackbar();
+    const { isLocked, acquire, release } = useSubmitLock();
 
     const navigate = useNavigate();
     const { tenantSlug } = useParams<{ tenantSlug?: string }>();
@@ -43,8 +45,6 @@ const OrderExtensionPage: React.FC = () => {
     const [tenantLoading, setTenantLoading] = useState<boolean>(true);
     const [tenantError, setTenantError] = useState<boolean>(false);
 
-    // Bare /order-extension (no slug): redirect to env default if configured,
-    // otherwise fall through to the not-found state.
     useEffect(() => {
         if (!tenantSlug && envSlug) {
             navigate(`/order-extension/${envSlug}`, { replace: true });
@@ -54,16 +54,11 @@ const OrderExtensionPage: React.FC = () => {
     useEffect(() => {
         if (!tenantSlug) {
             if (!envSlug) {
-                // No slug AND no env fallback: show the not-found state.
                 setTenantError(true);
                 setTenantLoading(false);
             }
-            // With an env fallback, stay in loading so the redirect-effect
-            // above can fire without flashing the not-found UI for a tick.
             return;
         }
-        // Defensive: don't fire a doomed lookup for a slug that collides with
-        // an FE route, go straight to the not-found state.
         if (isReservedSlug(tenantSlug)) {
             setTenantError(true);
             setTenantLoading(false);
@@ -121,7 +116,7 @@ const OrderExtensionPage: React.FC = () => {
 
     const onSubmit = useCallback(
         async (values: OrderExtensionData) => {
-            if (!tenantSlug) return;
+            if (!tenantSlug || !acquire()) return;
             try {
                 const { orderName, orderDescription, ...contactInfo } = values;
                 const orderExtensionReqDto: OrderExtensionReqDto = {
@@ -136,11 +131,12 @@ const OrderExtensionPage: React.FC = () => {
                 navigate(`/track/${tenantSlug}/${trackingId}`);
                 showSnackbar(t('orderExtension.createdSuccess'), 'success');
             } catch (error) {
+                release();
                 showSnackbar(t('orderExtension.createError'), 'error');
                 console.error(error);
             }
         },
-        [tenantSlug, navigate, showSnackbar, t]
+        [tenantSlug, acquire, navigate, release, showSnackbar, t]
     );
 
     const formik = useFormik({
@@ -162,10 +158,6 @@ const OrderExtensionPage: React.FC = () => {
         );
     }
 
-    // Premium gating: the public order-extension flow is hidden unless the
-    // tenant has the `order-extension` feature enabled. Treated like not-found
-    // so a disabled module leaves no trace. The backend is the real boundary
-    // and rejects createOrderExtension for tenants without the feature.
     const featureEnabled = tenant?.features?.includes(Feature.ORDER_EXTENSION);
 
     if (tenantError || !tenant || !featureEnabled) {
@@ -327,7 +319,7 @@ const OrderExtensionPage: React.FC = () => {
                     variant="contained"
                     type="submit"
                     fullWidth
-                    disabled={isSubmitDisabled}
+                    disabled={isSubmitDisabled || isLocked}
                 >
                     {t('create')}
                 </Button>

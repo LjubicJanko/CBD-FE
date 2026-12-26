@@ -17,16 +17,16 @@ import { orderService } from '../../api';
 import { BasicDatePicker, InternalNoteCheckbox } from '../../components';
 import { useIsCompanyAdmin } from '../../hooks/useRole';
 import { useSnackbar } from '../../hooks/useSnackbar';
+import { useSubmitLock } from '../../hooks/useSubmitLock';
 import {
   CreateOrder,
   orderPriorityArray,
   OrderPriorityEnum,
 } from '../../types/Order';
+import { isRefusalShownByApiClient } from '../../util/apiError';
 import { API_DATE_FORMAT, defaultPlannedEndingDate } from '../../util/date';
 import * as Styled from './CreateOrder.styles';
 
-// A function, not a constant: the default date must be "today + 2 weeks" when
-// the page opens, not when the module was first loaded.
 const createEmptyOrderData = (): CreateOrder => ({
   name: '',
   description: '',
@@ -48,6 +48,8 @@ const CreateOrderPage = () => {
 
   const isAdmin = useIsCompanyAdmin();
 
+  const { isLocked, acquire, release } = useSubmitLock();
+
   const initialValues = useMemo(createEmptyOrderData, []);
 
   const validationSchema = Yup.object({
@@ -65,8 +67,8 @@ const CreateOrderPage = () => {
 
   const onSubmit = useCallback(
     async (values: CreateOrder) => {
+      if (!acquire()) return;
       try {
-        // Only an admin's internalNote is honored; others never send it.
         const { internalNote, ...rest } = values;
         await orderService.createOrder({
           ...rest,
@@ -81,9 +83,13 @@ const CreateOrderPage = () => {
         navigate('/');
       } catch (error) {
         console.error(error);
+        release();
+        if (!isRefusalShownByApiClient(error)) {
+          showSnackbar(t('order-create-failed'), 'error');
+        }
       }
     },
-    [isAdmin, navigate, showSnackbar, t]
+    [acquire, isAdmin, navigate, release, showSnackbar, t]
   );
 
   const formik = useFormik<CreateOrder>({
@@ -261,7 +267,7 @@ const CreateOrderPage = () => {
             type="submit"
             size="large"
             variant="contained"
-            disabled={isSubmitDisabled}
+            disabled={isSubmitDisabled || isLocked}
           >
             {t('create')}
           </Button>

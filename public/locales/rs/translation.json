@@ -210,6 +210,8 @@
     "status-changed": "Uspešno promenjen status",
     "order-deleted": "Porudžbina je uspešno obrisana",
     "order-created": "Porudžbina je uspešno kreirana",
+    "order-create-failed": "Kreiranje porudžbine nije uspelo. Pokušajte ponovo.",
+    "order-delete-failed": "Brisanje porudžbine nije uspelo. Pokušajte ponovo.",
     "user-created": "Korisnik je uspešno kreiran",
     "password-changed": "Lozinka je uspešno promenjena",
     "reports-description": "Filteri za datumski opseg se primenjuju na sve sekcije ispod. Izaberite period da vidite statistiku porudžbina i trajanje statusa za taj vremenski okvir.",
