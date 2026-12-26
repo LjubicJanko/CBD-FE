@@ -15,6 +15,7 @@ import { attendanceService } from '../../api';
 import {
   AttendanceAdminCreate,
   AttendanceAdminPatch,
+  AttendanceEmployee,
   AttendanceSession,
 } from '../../types/Attendance';
 import { WorkLocation } from '../../types/WorkLocation';
@@ -23,17 +24,11 @@ import { textInputSX } from '../../util/util';
 import { DialogBody } from './AttendanceAdmin.styles';
 import { DATE_TIME_FORMAT } from '../../util/date';
 
-export type UserOption = {
-  id: number;
-  fullName: string;
-  username: string;
-};
-
 export type AttendanceEditDialogProps = {
   open: boolean;
   mode: 'create' | 'edit';
   session: AttendanceSession | null;
-  users: UserOption[];
+  users: AttendanceEmployee[];
   locations: WorkLocation[];
   onClose: () => void;
   onSaved: (saved: AttendanceSession) => void;
