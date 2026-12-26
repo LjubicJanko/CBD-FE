@@ -158,6 +158,7 @@ export type OrderTracking = {
   amountLeftToPay: number;
   amountLeftToPayWithTax?: number;
   extension?: boolean;
+  editable?: boolean;
   contactInfo?: ContactInfoData;
 };
 
