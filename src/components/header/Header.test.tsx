@@ -17,7 +17,7 @@ const renderHeader = ({ token, url }: { token: string; url: string }) => {
     window.history.replaceState(null, '', url);
     vi.spyOn(publicTenantService, 'getTenantBySlug').mockResolvedValue({
         name: 'Acme',
-        features: ['orders'],
+        features: ['order-extension'],
     } as unknown as PublicTenant);
     const authData = {
         privileges: [],

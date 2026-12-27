@@ -35,9 +35,6 @@ import NotificationsProvider from '../NotificationsProvider';
 import React, { lazy, Suspense } from 'react';
 import { CircularProgress } from '@mui/material';
 
-// Lazy-loaded: gated behind a feature flag/superadmin/privilege check, so
-// most sessions never need these chunks (and Reports/AttendanceHub pull in
-// recharts/leaflet, which are otherwise unconditionally bundled for everyone).
 const ReportsPage = lazy(() => import('../../pages/reports/Reports.page'));
 const ReportsPaymentsPage = lazy(
   () => import('../../pages/reports-payments/ReportsPayments.page')
@@ -51,6 +48,9 @@ const SelectTenantPage = lazy(
 );
 const CreateOrderPage = lazy(
   () => import('../../pages/create-order/CreateOrder.page')
+);
+const CustomOrderPage = lazy(
+  () => import('../../pages/custom-order/CustomOrder.page')
 );
 
 const RouteFallback: React.FC = () => (
@@ -131,11 +131,15 @@ const CBDRouter: React.FC = (): JSX.Element => {
             element={<OrderExtensionPage />}
             loader={async () => await isAuthenticated()}
           />
-          {/* No isAuthenticated loader here, deliberately: unlike the other
-              public routes, an already-logged-in employee is the COMMON case
-              for this one (scanning at work) and must not be bounced to
-              /dashboard before the scan is processed. Logged-out visitors get
-              an inline login on the page itself. */}
+          <Route
+            path="custom-order/:tenantSlug"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <CustomOrderPage />
+              </Suspense>
+            }
+            loader={async () => await isAuthenticated()}
+          />
           <Route
             path="attendance/scan/:tenantSlug/:token"
             element={<AttendanceScanPage />}
@@ -164,7 +168,6 @@ const CBDRouter: React.FC = (): JSX.Element => {
               <Route path="platform" element={<PlatformPage />} />
             </Route>
             <Route element={<TenantContextRequired />}>
-              {/* `orders` module: dashboard + order creation + payments. */}
               <Route
                 element={<FeatureRoute requiredFeature={Feature.ORDERS} />}
               >
@@ -187,10 +190,7 @@ const CBDRouter: React.FC = (): JSX.Element => {
                   <Route path="createOrder" element={<CreateOrderPage />} />
                 </Route>
               </Route>
-              {/* Profile is always reachable, it is the landing fallback when a
-                  tenant has no other module enabled. */}
               <Route path="profile" element={<ProfilePage />} />
-              {/* `reports` is feature-gated only (no per-user privilege today). */}
               <Route
                 element={<FeatureRoute requiredFeature={Feature.REPORTS} />}
               >
@@ -202,9 +202,6 @@ const CBDRouter: React.FC = (): JSX.Element => {
                   />
                 </Route>
               </Route>
-              {/* `attendance` module: attendance, attendance overview and
-                  locations are tabs of a single page; the hub self-gates each
-                  tab by privilege. */}
               <Route
                 element={<FeatureRoute requiredFeature={Feature.ATTENDANCE} />}
               >

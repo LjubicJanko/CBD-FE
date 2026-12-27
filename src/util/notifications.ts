@@ -4,6 +4,8 @@ export const getNotificationMessageKey = (n: AppNotification): string => {
     switch (n.type) {
         case 'EXTENSION_REQUESTED':
             return 'extension-requested';
+        case 'CUSTOMER_ORDER_REQUESTED':
+            return 'customer-order-requested';
         case 'EXTENSIONS_COMBINED':
             return 'extensions-combined';
         case 'STATUS_CHANGED':

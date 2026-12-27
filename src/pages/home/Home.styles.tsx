@@ -86,6 +86,39 @@ export const HomeContainer = styled.div`
                 padding-top: 16px;
             `)}
 
+            &--three {
+                gap: 24px;
+
+                .section__panel {
+                    width: min(432px, calc((100vw - 320px) / 3));
+                }
+
+                ${tablet(css`
+                    gap: 8px;
+
+                    .section__panel {
+                        width: 100%;
+                    }
+                `)}
+
+                ${mobile(css`
+                    height: auto;
+                    max-height: none;
+
+                    .section {
+                        padding: 8px 32px;
+                    }
+
+                    .section__panel {
+                        height: 26vh;
+                    }
+                `)}
+            }
+
+            &__custom-panel {
+                background-image: url('/custom_order.svg');
+            }
+
             &__tracking-panel {
                 background-image: url('/id_tracking.jpg');
             }

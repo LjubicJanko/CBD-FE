@@ -1,5 +1,6 @@
 export type NotificationType =
     | 'EXTENSION_REQUESTED'
+    | 'CUSTOMER_ORDER_REQUESTED'
     | 'STATUS_CHANGED'
     | 'EXECUTION_STATUS_CHANGED'
     | 'EXTENSIONS_COMBINED'

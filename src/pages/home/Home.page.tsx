@@ -1,4 +1,5 @@
 import { Button, CircularProgress } from '@mui/material';
+import classNames from 'classnames';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
@@ -10,7 +11,7 @@ import { publicTenantService } from '../../api';
 import { getLogoAbsoluteUrl } from '../../api/services/platform';
 import { PublicTenant } from '../../api/services/publicTenant';
 import { isReservedSlug } from '../../util/reservedSlugs';
-import { Feature } from '../../util/features';
+import { Feature, offersCustomOrders } from '../../util/features';
 import { useApplyTenantTheme } from '../../hooks/useApplyTenantTheme';
 import { useApplyTenantBranding } from '../../hooks/useApplyTenantBranding';
 
@@ -30,8 +31,6 @@ const HomeComponent = () => {
             setNotFound(false);
             return;
         }
-        // Defensive: the /:tenantSlug catch-all matches anything. Don't fire
-        // a doomed lookup for /<reserved>, render the not-found state.
         if (isReservedSlug(tenantSlug)) {
             setLoading(false);
             setNotFound(true);
@@ -46,8 +45,6 @@ const HomeComponent = () => {
             .finally(() => setLoading(false));
     }, [tenantSlug]);
 
-    // Brand the public page in the tenant's colors when they have the `theming`
-    // feature; otherwise the default palette is used.
     const themingEnabled = Boolean(tenant?.features?.includes(Feature.THEMING));
     useApplyTenantTheme(
         {
@@ -61,28 +58,23 @@ const HomeComponent = () => {
     );
     useApplyTenantBranding(tenant, tenantSlug, themingEnabled);
 
-    // Only surface the order-extension entry point when the tenant has the
-    // `order-extension` feature enabled (matches the page-level guard).
     const showOrderExtension = Boolean(
         tenantSlug && tenant?.features?.includes(Feature.ORDER_EXTENSION)
     );
 
-    // ID tracking looks up an order by its tracking id. Trackable ids come from
-    // EITHER module, regular orders (`orders`) or public order requests
-    // (`order-extension`), so show it when either is enabled, and hide it for a
-    // tenant that has neither (e.g. an attendance-only customer). The legacy
-    // no-slug home has no tenant context to gate on, so it's left untouched.
+    const showCustomOrder = Boolean(
+        tenantSlug && offersCustomOrders(tenant?.features)
+    );
+
     const showIdTracking =
         !tenantSlug ||
         Boolean(
-            tenant?.features?.includes(Feature.ORDERS) ||
+            tenant?.features?.includes(Feature.CUSTOM_ORDER) ||
                 tenant?.features?.includes(Feature.ORDER_EXTENSION)
         );
 
-    // A tenant with no public-facing modules (e.g. attendance-only) has no
-    // customer entry points; show a branded login prompt instead of an empty
-    // page so staff can still get in and the page reads as intentional.
-    const showSections = showOrderExtension || showIdTracking;
+    const showSections =
+        showCustomOrder || showOrderExtension || showIdTracking;
     const tenantLogo = getLogoAbsoluteUrl(tenant?.logoUrl);
 
     if (!tenantSlug && envSlug) {
@@ -109,7 +101,21 @@ const HomeComponent = () => {
         <Styled.HomeContainer className="home">
             <PageBanner page="HOME" />
             {showSections ? (
-                <div className="home__sections">
+                <div
+                    className={classNames('home__sections', {
+                        'home__sections--three':
+                            showCustomOrder &&
+                            showOrderExtension &&
+                            showIdTracking,
+                    })}
+                >
+                    {showCustomOrder && (
+                        <Section
+                            title={t('custom-order-cta')}
+                            to={`/custom-order/${tenantSlug}`}
+                            panelClassName="home__sections__custom-panel"
+                        />
+                    )}
                     {showOrderExtension && (
                         <Section
                             title={t('order-jersey-cta')}

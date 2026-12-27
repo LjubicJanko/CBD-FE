@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { orderService } from '../../../../api';
 import OrdersContext from '../../../../store/OrdersProvider/Orders.context';
 import OrdersProvider from '../../../../store/OrdersProvider/Orders.provider';
+import { buildCustomOrder } from '../../../../test/customOrderFixtures';
 import { buildOrder, buildPage } from '../../../../test/orderFixtures';
 import { renderWithProviders } from '../../../../test/renderWithProviders';
 import { Order } from '../../../../types/Order';
@@ -133,5 +134,16 @@ describe('Order info form: update payload', () => {
         );
         expect(payload).not.toHaveProperty('note');
         expect(payload).not.toHaveProperty('internalNote');
+    });
+});
+
+describe('Admin update leaves the customer request alone', () => {
+    it('sends neither "customerOrder" nor "customOrder"', async () => {
+        const payload = await renameAndSave(
+            { customerOrder: true, customOrder: buildCustomOrder() },
+            ADMIN
+        );
+        expect(payload).not.toHaveProperty('customerOrder');
+        expect(payload).not.toHaveProperty('customOrder');
     });
 });

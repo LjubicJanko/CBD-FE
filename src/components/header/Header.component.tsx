@@ -43,20 +43,9 @@ const HeaderComponent = () => {
 
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [ownTenant, setOwnTenant] = useState<PublicTenant | null>(null);
-  // Features of the public tenant whose home page we're on (null until known).
-  // Drives whether the header shows its Login button: a tenant with no public
-  // module renders the branded login prompt in the home BODY, so the header
-  // button would be a redundant second login affordance.
   const [publicHomeFeatures, setPublicHomeFeatures] = useState<string[] | null>(
     null
   );
-  // Reads localStorage synchronously rather than reactively. That's fine here:
-  // tenant switches in this app always trigger a hard navigation
-  // (window.location.href = '/dashboard'), so this component remounts on the
-  // next page and re-reads the storage. If a future change introduces
-  // SPA-style tenant switching, lift selectedTenantId/Slug into a context
-  // first, otherwise the dropdown will desync.
-  // Same constraint applies in BannerProvider and TenantContextRequired.
   const [selectedTenantId, setSelectedTenantId] = useState<number | ''>(
     localStorageService.selectedTenantId ?? ''
   );
@@ -72,10 +61,6 @@ const HeaderComponent = () => {
     }
   }, [authData?.superadmin, authData?.tenantSlug]);
 
-  // Self-heal when the currently-selected tenant disappears from the list
-  // (deactivated, deleted, or never existed). Catches both "superadmin
-  // deactivated the tenant they're impersonating" and the stale-localStorage
-  // case. Runs whenever the fetched tenants list changes.
   useEffect(() => {
     if (!authData?.superadmin) return;
     if (tenants.length === 0) return;
@@ -104,9 +89,6 @@ const HeaderComponent = () => {
           subtleTextColor: switchedTo?.subtleTextColor ?? null,
         }
       );
-      // Hard navigation: drops in-memory caches (OrdersProvider, fetched lists)
-      // that are scoped to the previous tenant. Land on the tenant's first
-      // enabled module (usually /dashboard), consistent with /select-tenant.
       window.location.href = firstEnabledModuleRoute(features);
     },
     [tenants]
@@ -154,13 +136,11 @@ const HeaderComponent = () => {
     () =>
       location.pathname.startsWith('/login') ||
       location.pathname.startsWith('/track') ||
-      location.pathname.startsWith('/order-extension'),
+      location.pathname.startsWith('/order-extension') ||
+      location.pathname.startsWith('/custom-order'),
     [location.pathname]
   );
 
-  // Only the public home route shows the header Login button (no back button).
-  // There, resolve the tenant's features so we can hide the button when the home
-  // body already shows its own login prompt (tenant with no public module).
   useEffect(() => {
     if (token || showBackButton || !tenantSlug || isReservedSlug(tenantSlug)) {
       setPublicHomeFeatures(null);
@@ -180,18 +160,18 @@ const HeaderComponent = () => {
     };
   }, [token, showBackButton, tenantSlug]);
 
-  // Show the header Login on the home route EXCEPT when we know the tenant has
-  // no public module (then the body owns the login prompt). Default to showing
-  // it while unknown/loading and on the slugless legacy home.
   const showHeaderLogin =
     !tenantSlug ||
     publicHomeFeatures === null ||
-    publicHomeFeatures.includes(Feature.ORDERS) ||
+    publicHomeFeatures.includes(Feature.CUSTOM_ORDER) ||
     publicHomeFeatures.includes(Feature.ORDER_EXTENSION);
 
   const titleKey = useMemo(() => {
     if (location.pathname.startsWith('/order-extension')) {
       return 'order-extension';
+    }
+    if (location.pathname.startsWith('/custom-order')) {
+      return 'custom-order';
     }
     if (location.pathname.startsWith('/track')) {
       return 'track';
@@ -254,7 +234,7 @@ const HeaderComponent = () => {
               <h1 className="public-header__with-back-btn--title">
                 {t(`${titleKey}-title`)}
               </h1>
-              <ShareButton />
+              {titleKey !== 'custom-order' && <ShareButton />}
             </div>
           ) : (
             <div className="public-header__home">

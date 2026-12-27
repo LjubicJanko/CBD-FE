@@ -2,6 +2,7 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import EditIcon from '@mui/icons-material/Edit';
 import CloseIcon from '@mui/icons-material/Close';
 import {
+    Alert,
     Button,
     CircularProgress,
     IconButton,
@@ -31,6 +32,8 @@ import { useApplyTenantTheme } from '../../hooks/useApplyTenantTheme';
 import { useApplyTenantBranding } from '../../hooks/useApplyTenantBranding';
 import * as Styled from './IdTracking.styles';
 import theme from '../../styles/theme';
+import CustomOrderSummary from '../../components/custom-order/CustomOrderSummary.component';
+import CustomOrderEditForm from './CustomOrderEditForm.component';
 import PageBanner from '../../components/page-banner/PageBanner.component';
 import ShareIcon from '@mui/icons-material/Share';
 import { formatDate } from '../../util/date';
@@ -121,9 +124,11 @@ const IdTrackingPage = () => {
     );
 
     const { showSnackbar } = useSnackbar();
-    const isPendingExtension = useMemo(
-        () => order?.extension && order?.status === 'PENDING',
-        [order?.extension, order?.status]
+    const isPendingRequest = useMemo(
+        () =>
+            (order?.extension || order?.customerOrder) &&
+            order?.status === 'PENDING',
+        [order?.extension, order?.customerOrder, order?.status]
     );
 
     const [isEditing, setIsEditing] = useState(false);
@@ -179,7 +184,7 @@ const IdTrackingPage = () => {
                         },
                     }
                 );
-                setOrder(updated);
+                setOrder({ ...order, ...updated });
                 setIsEditing(false);
                 showSnackbar(t('extension-updated'), 'success');
             } catch {
@@ -202,6 +207,17 @@ const IdTrackingPage = () => {
         },
         [order?.trackingId]
     );
+
+    const handleEditConflict = useCallback(async () => {
+        setIsEditing(false);
+        showSnackbar(t('customOrder.failure.conflict'), 'error');
+        if (!tenantSlug || !trackingId) return;
+        try {
+            setOrder(await orderService.trackOrder(tenantSlug, trackingId));
+        } catch (error) {
+            console.error(error);
+        }
+    }, [tenantSlug, trackingId, showSnackbar, t]);
 
     useEffect(() => {
         if (!trackingId || !tenantSlug) {
@@ -229,7 +245,7 @@ const IdTrackingPage = () => {
     const tenantHasNoTrackableModule =
         tenantSlug &&
         tenant &&
-        !tenant.features?.includes(Feature.ORDERS) &&
+        !tenant.features?.includes(Feature.CUSTOM_ORDER) &&
         !tenant.features?.includes(Feature.ORDER_EXTENSION);
 
     if (tenantHasNoTrackableModule)
@@ -254,6 +270,19 @@ const IdTrackingPage = () => {
                 <div className="id-tracking-details__status">
                     {`Status: ${t(order.status)}`}
                 </div>
+                {(order.executionStatus === 'CANCELED' ||
+                    order.executionStatus === 'PAUSED') && (
+                    <Alert
+                        severity={
+                            order.executionStatus === 'CANCELED'
+                                ? 'error'
+                                : 'warning'
+                        }
+                        className="id-tracking-details__execution"
+                    >
+                        {t(`customOrder.tracking.${order.executionStatus}`)}
+                    </Alert>
+                )}
 
                 <div className="id-tracking-details__stepper">
                     <div className="id-tracking-details__stepper--title">
@@ -316,11 +345,37 @@ const IdTrackingPage = () => {
                     />
                     <div className="id-tracking-details__status-info--text">
                         <p className="title">{t(`${order.status}-title`)}</p>
-                        <p>{t(`${order.status}-disclaimer`)}</p>
+                        {order.customerOrder && order.status === 'PENDING' ? (
+                            order.executionStatus !== 'CANCELED' && (
+                                <p>
+                                    {t('customOrder.tracking.pending')}
+                                    {order.editable &&
+                                        ` ${t('customOrder.tracking.stillEditable')}`}
+                                </p>
+                            )
+                        ) : (
+                            <p>{t(`${order.status}-disclaimer`)}</p>
+                        )}
                     </div>
                 </div>
 
-                {isEditing && order.editable ? (
+                {isEditing && order.editable && order.customOrder ? (
+                    <CustomOrderEditForm
+                        key={order.trackingId}
+                        tenantSlug={tenantSlug ?? ''}
+                        order={{ ...order, customOrder: order.customOrder }}
+                        onSaved={(saved) => {
+                            setOrder(saved);
+                            setIsEditing(false);
+                            showSnackbar(
+                                t('customOrder.tracking.saved'),
+                                'success'
+                            );
+                        }}
+                        onConflict={handleEditConflict}
+                        onCancel={() => setIsEditing(false)}
+                    />
+                ) : isEditing && order.editable && !order.customerOrder ? (
                     <form onSubmit={formik.handleSubmit} className="id-tracking-details__edit-form">
                         <div className="id-tracking-details__edit-form__header">
                             <p className="id-tracking-details__edit-form__header--title">
@@ -442,7 +497,7 @@ const IdTrackingPage = () => {
                         <div className="id-tracking-details__order-info">
                             <p className="id-tracking-details__order-info--title">
                                 {t('orderDetails.title')}
-                                {order.editable && (
+                                {order.editable && !order.customerOrder && (
                                     <IconButton
                                         onClick={() => setIsEditing(true)}
                                         className="id-tracking-details__edit-btn"
@@ -456,7 +511,7 @@ const IdTrackingPage = () => {
                                     <p>{t('orderDetails.name')}</p>
                                     <p>{order.name}</p>
                                 </div>
-                                {!isPendingExtension && (
+                                {!isPendingRequest && (
                                     <>
                                         <div className="id-tracking-details__order-info__container--left-to-pay">
                                             <p>{t('orderDetails.amountLeftToPay')}</p>
@@ -491,10 +546,12 @@ const IdTrackingPage = () => {
                                         </div>
                                     </>
                                 )}
-                                <div className="id-tracking-details__order-info__container--description">
-                                    <p>{t('orderDetails.description')}</p>
-                                    <p>{order.description}</p>
-                                </div>
+                                {!order.customerOrder && (
+                                    <div className="id-tracking-details__order-info__container--description">
+                                        <p>{t('orderDetails.description')}</p>
+                                        <p>{order.description}</p>
+                                    </div>
+                                )}
                                 {order.status === 'SHIPPED' && (
                                     <>
                                         <div className="id-tracking-details__order-info__container--postal-service">
@@ -540,6 +597,29 @@ const IdTrackingPage = () => {
                                 )}
                             </div>
                         </div>
+
+                        {order.customOrder && (
+                            <div className="id-tracking-details__request">
+                                <div className="id-tracking-details__request--title">
+                                    <p>{t('customOrder.tracking.title')}</p>
+                                    {order.editable && (
+                                        <Button
+                                            startIcon={<EditIcon />}
+                                            className="id-tracking-details__edit-btn"
+                                            onClick={() => setIsEditing(true)}
+                                        >
+                                            {t('edit')}
+                                        </Button>
+                                    )}
+                                </div>
+                                <div className="id-tracking-details__request__container">
+                                    <CustomOrderSummary
+                                        order={order.customOrder}
+                                        name={order.name}
+                                    />
+                                </div>
+                            </div>
+                        )}
 
                         {order?.contactInfo && (
                             <div className="id-tracking-details__contact-info">

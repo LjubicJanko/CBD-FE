@@ -1,4 +1,5 @@
 import { Dayjs } from 'dayjs';
+import { CustomOrder } from './CustomOrder';
 import { Payment } from './Payment';
 
 export const OrderExecutionStatusEnum = {
@@ -102,6 +103,7 @@ export type OrderOverview = {
   postalService?: string;
   extension?: boolean;
   printFilesUrl?: string | null;
+  customerOrder?: boolean;
 };
 
 export type Order = {
@@ -131,6 +133,8 @@ export type Order = {
   extension?: boolean;
   contactInfo?: ContactInfoData;
   printFilesUrl?: string | null;
+  customerOrder?: boolean;
+  customOrder?: CustomOrder | null;
 };
 
 export type OrderUpdatePayload = Omit<Order, 'salePrice'> & {
@@ -148,7 +152,6 @@ export type OrderTracking = {
   name: string;
   description: string;
   status: OrderStatus;
-  statusHistory: OrderStatusHistory[];
   postalService: string;
   postalCode: string;
   plannedEndingDate: string | null;
@@ -160,6 +163,9 @@ export type OrderTracking = {
   extension?: boolean;
   editable?: boolean;
   contactInfo?: ContactInfoData;
+  customerOrder?: boolean;
+  customOrder?: CustomOrder | null;
+  executionStatus?: OrderExecutionStatus | null;
 };
 
 export type GetAllPaginatedResponse = {

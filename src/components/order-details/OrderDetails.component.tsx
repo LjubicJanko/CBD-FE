@@ -40,7 +40,11 @@ import {
 } from '../../types/Order';
 import { isRefusalShownByApiClient } from '../../util/apiError';
 import { xxsMax } from '../../util/breakpoints';
-import { extensionStatuses, statuses } from '../../util/util';
+import {
+  customerOrderStatuses,
+  extensionStatuses,
+  statuses,
+} from '../../util/util';
 import ConfirmModal, {
   ConfirmModalProps,
 } from '../modals/confirm-modal/ConfirmModal.component';
@@ -49,6 +53,7 @@ import StatusChangeModal from '../modals/status-change/StatusChangeModal.compone
 import * as Styled from './OrderDetails.styles';
 import ChangeHistoryComponent from './components/ChangeHistory.component';
 import ContactInfo from './components/contact-info/ContactInfo.component';
+import CustomerRequest from './components/customer-request/CustomerRequest.component';
 import OrderInfoForm from './components/order-info-form/OrderInfoForm.component';
 import OrderInfoOverview from './components/order-info-overview/OrderInfoOverview.component';
 import OrderPayments from './components/order-payments/OrderPayments.component';
@@ -70,6 +75,7 @@ const ORDER_TAB = {
   HISTORY: 1,
   PAYMENTS: 2,
   CONTACT: 3,
+  CUSTOMER_REQUEST: 4,
 } as const;
 
 type ExpectedDateRequest = 'reactivate' | 'restore';
@@ -169,8 +175,14 @@ const OrderDetailsComponent = () => {
   const statusesToUse = useMemo(() => {
     if (selectedOrder?.status !== 'PENDING') return statuses;
 
-    return extensionStatuses;
-  }, [selectedOrder?.status]);
+    return selectedOrder.customerOrder
+      ? customerOrderStatuses
+      : extensionStatuses;
+  }, [selectedOrder?.status, selectedOrder?.customerOrder]);
+
+  const customOrder = selectedOrder?.customerOrder
+    ? selectedOrder.customOrder
+    : null;
 
   const [activeTab, setActiveTab] = useState<number>(ORDER_TAB.INFORMATION);
   const { linkedHistoryId } = useContext(OrdersContext);
@@ -179,11 +191,27 @@ const OrderDetailsComponent = () => {
     if (linkedHistoryId !== null) setActiveTab(ORDER_TAB.HISTORY);
   }, [linkedHistoryId]);
 
+  useEffect(() => {
+    if (!customOrder) {
+      setActiveTab((tab) =>
+        tab === ORDER_TAB.CUSTOMER_REQUEST ? ORDER_TAB.INFORMATION : tab
+      );
+    }
+  }, [customOrder]);
+
   const isMobile = width < xxsMax;
 
   const tabOptions = useMemo(() => {
     const options = [
       { label: t('information'), index: ORDER_TAB.INFORMATION },
+      ...(customOrder
+        ? [
+            {
+              label: t('customOrder.staff.tab'),
+              index: ORDER_TAB.CUSTOMER_REQUEST,
+            },
+          ]
+        : []),
       { label: t('change-history'), index: ORDER_TAB.HISTORY },
       ...(privileges.canAddPayment
         ? [{ label: t('payments'), index: ORDER_TAB.PAYMENTS }]
@@ -193,7 +221,7 @@ const OrderDetailsComponent = () => {
         : []),
     ];
     return options;
-  }, [t, privileges.canAddPayment, isAdmin]);
+  }, [t, privileges.canAddPayment, isAdmin, customOrder]);
 
   const handleChange = (_: React.SyntheticEvent, newValue: number) => {
     setActiveTab(newValue);
@@ -205,7 +233,9 @@ const OrderDetailsComponent = () => {
 
   const isMoveButtonDisabled = useMemo(() => {
     const movePermissions = {
-      PENDING: privileges.canMoveToPrintReady,
+      PENDING: selectedOrder?.customerOrder
+        ? isAdmin
+        : privileges.canMoveToPrintReady,
       DESIGN: privileges.canMoveToPrintReady,
       PRINT_READY: privileges.canMoveToPrinting,
       PRINTING: privileges.canMoveToSewing,
@@ -229,6 +259,7 @@ const OrderDetailsComponent = () => {
     privileges.canMoveToShipReady,
     privileges.canMoveToShipped,
     selectedOrder,
+    isAdmin,
   ]);
 
   const nonActiveBanner = useMemo(
@@ -607,6 +638,19 @@ const OrderDetailsComponent = () => {
             statusHistory={selectedOrder.statusHistory}
           />
         </CustomTabPanel>
+        {customOrder && (
+          <CustomTabPanel
+            value={activeTab}
+            index={ORDER_TAB.CUSTOMER_REQUEST}
+          >
+            <CustomerRequest
+              orderId={selectedOrder.id}
+              trackingId={selectedOrder.trackingId}
+              name={selectedOrder.name}
+              customOrder={customOrder}
+            />
+          </CustomTabPanel>
+        )}
         {privileges.canAddPayment && (
           <CustomTabPanel value={activeTab} index={ORDER_TAB.PAYMENTS}>
             <OrderPayments
@@ -633,6 +677,7 @@ const OrderDetailsComponent = () => {
         <StatusChangeModal
           orderId={selectedOrder.id}
           currentStatus={selectedOrder.status}
+          isCustomerOrder={selectedOrder.customerOrder}
           isOpen={isStatusModalOpen}
           onClose={toggleStatusModal}
         />

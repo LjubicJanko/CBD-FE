@@ -26,6 +26,7 @@ export type StatusChangeModalProps = {
   currentStatus: OrderStatus;
   isOpen?: boolean;
   orderId: number;
+  isCustomerOrder?: boolean;
   onClose: () => void;
 };
 
@@ -42,6 +43,7 @@ const StatusChangeModal = ({
   currentStatus,
   isOpen = false,
   orderId,
+  isCustomerOrder = false,
   onClose,
 }: StatusChangeModalProps) => {
   const { t } = useTranslation();
@@ -56,11 +58,12 @@ const StatusChangeModal = ({
     printFilesUrl: '',
   };
 
-  const nextStatus = getNextStatus(currentStatus);
+  const nextStatus = getNextStatus(currentStatus, isCustomerOrder);
 
   const isShipReady = currentStatus === 'SHIP_READY';
   const canAttachPrintFiles =
-    currentStatus === 'DESIGN' || currentStatus === 'PENDING';
+    currentStatus === 'DESIGN' ||
+    (currentStatus === 'PENDING' && !isCustomerOrder);
 
   const onSubmit = useCallback(
     async (statusData: StatusData) => {
