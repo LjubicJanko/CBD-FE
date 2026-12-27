@@ -16,7 +16,7 @@ describe('Active orders management: missing expected completion date', () => {
             slug: 'shop',
             logoUrl: null,
             socialLink: null,
-            features: ['orders'],
+            features: ['order-extension'],
             accentColor: null,
             backgroundColor: null,
             textColor: null,
@@ -30,7 +30,6 @@ describe('Active orders management: missing expected completion date', () => {
             name,
             description,
             status,
-            statusHistory: [],
             postalService: '',
             postalCode: '',
             plannedEndingDate: null,
@@ -64,7 +63,7 @@ describe('Show actual completion date on the tracking page', () => {
             slug: 'shop',
             logoUrl: null,
             socialLink: null,
-            features: ['orders'],
+            features: ['order-extension'],
             accentColor: null,
             backgroundColor: null,
             textColor: null,
@@ -206,7 +205,6 @@ describe('The tracking page offers editing only when the server says so', () => 
             description,
             status: 'PENDING',
             extension: true,
-            statusHistory: [],
             postalService: '',
             postalCode: '',
             plannedEndingDate: '2026-12-15',
@@ -259,7 +257,7 @@ describe('The tracking page offers editing only when the server says so', () => 
             slug: 'shop',
             logoUrl: null,
             socialLink: null,
-            features: ['orders'],
+            features: ['order-extension'],
             accentColor: null,
             backgroundColor: null,
             textColor: null,
@@ -381,6 +379,30 @@ describe('The tracking page offers editing only when the server says so', () => 
             );
         }
     );
+
+    it('Keeps what the save response leaves out', async () => {
+        const { id, trackingId, contactInfo } = buildPendingRequest();
+        vi.spyOn(orderService, 'editExtension').mockResolvedValue({
+            id,
+            trackingId,
+            contactInfo,
+            name: TYPED_NAME,
+            status: 'PENDING',
+            extension: true,
+            editable: true,
+        });
+        await renderRequest(buildPendingRequest({ editable: true }));
+        const shown = () =>
+            document.querySelector('.id-tracking-details__order-info')
+                ?.textContent;
+        const before = shown();
+        const user = await openFormAndTypeName();
+
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+
+        expect(await screen.findByText(TYPED_NAME)).toBeInTheDocument();
+        expect(shown()).toBe(before?.replace('Jerseys', TYPED_NAME));
+    });
 
     it('Refused save shows the error, keeps the typed text and leaves the details unchanged', async () => {
         const editExtension = vi

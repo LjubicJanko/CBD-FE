@@ -1,8 +1,6 @@
 import { OrderStatus, PostServices } from '../types/Order';
 import theme from '../styles/theme';
 
-// Shared by the attendance badge, the "My attendance" card, and the QR scan
-// result — kept in one place instead of three copies.
 export const formatDuration = (seconds: number): string => {
   if (seconds < 0) seconds = 0;
   const h = Math.floor(seconds / 3600);
@@ -42,20 +40,6 @@ interface StatusChipProps {
     | 'DONE';
 }
 
-/**
- * 
- * 
-дизајн
-припрема за штампу
-штампање
-шивење
-спремно за слање
-послато
-затворено
-
- * 
- */
-
 export const statusColors: Record<StatusChipProps['status'], string> = {
   DESIGN: '#4FC3F7',
   PENDING: '#4FC3F7',
@@ -78,10 +62,13 @@ const nextStatusDictionary = {
   DONE: 'DONE',
 };
 
-export const getNextStatus = (orderStatus: OrderStatus) => {
-  // const index = statuses.findIndex((x) => x === orderStatus);
+export const customerOrderStatuses: OrderStatus[] = ['PENDING', ...statuses];
 
-  // return [-1, statuses.length - 1].includes(index) ? '' : statuses[index + 1];
+export const getNextStatus = (
+  orderStatus: OrderStatus,
+  isCustomerOrder = false
+) => {
+  if (isCustomerOrder && orderStatus === 'PENDING') return 'DESIGN';
 
   return nextStatusDictionary[orderStatus];
 };
@@ -107,20 +94,20 @@ export enum privileges {
 export const textInputSX = {
   '& .MuiOutlinedInput-root': {
     '& fieldset': {
-      borderColor: theme.SECONDARY_1, // Default border color
+      borderColor: theme.SECONDARY_1,
     },
     '&:hover fieldset': {
-      borderColor: theme.SECONDARY_1, // Border color on hover
+      borderColor: theme.SECONDARY_1,
     },
     '&.Mui-focused fieldset': {
-      borderColor: theme.SECONDARY_1, // Border color when focused
+      borderColor: theme.SECONDARY_1,
     },
   },
   '& .MuiInputLabel-root': {
-    color: theme.SECONDARY_1, // Optional: Make the label white
+    color: theme.SECONDARY_1,
   },
   '& .MuiInputLabel-root.Mui-focused': {
-    color: theme.SECONDARY_1, // Label color when focused
+    color: theme.SECONDARY_1,
   },
 };
 
@@ -136,8 +123,6 @@ const PRINT_FILES_URL_MAX_LENGTH = 2048;
 // eslint-disable-next-line no-control-regex
 const WHITESPACE_OR_CONTROL = /[\s\u0000-\u001f\u007f]/;
 
-// Mirrors the backend rule: absolute https, no userinfo, no whitespace or
-// control characters, at most 2048 characters. Expects a trimmed value.
 export const isValidPrintFilesUrl = (value: string): boolean => {
   if (value.length > PRINT_FILES_URL_MAX_LENGTH) return false;
   if (WHITESPACE_OR_CONTROL.test(value)) return false;
@@ -154,6 +139,5 @@ export const isValidPrintFilesUrl = (value: string): boolean => {
   }
 };
 
-// Render guard for stored values: only https:// may ever become an href.
 export const isSafeHttpsHref = (value?: string | null): value is string =>
   typeof value === 'string' && /^https:\/\//i.test(value);

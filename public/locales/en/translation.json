@@ -632,7 +632,8 @@
             "restored": "{{ACTOR}} restored order {{ORDER}}",
             "extensions-combined": "{{ACTOR}} combined extensions into order {{ORDER}}",
             "deadline-at-risk": "Order {{ORDER}} is due soon ({{DATE}})",
-            "deadline-late": "Order {{ORDER}} is late (expected {{DATE}})"
+            "deadline-late": "Order {{ORDER}} is late (expected {{DATE}})",
+            "customer-order-requested": "{{ACTOR}} placed a new order {{ORDER}}"
         },
         "type": {
             "EXTENSION_REQUESTED": "Extension requests",
@@ -640,7 +641,166 @@
             "EXECUTION_STATUS_CHANGED": "Pausing, canceling, archiving and restoring",
             "EXTENSIONS_COMBINED": "Combined extensions",
             "ORDER_AT_RISK": "Orders due soon",
-            "ORDER_LATE": "Late orders"
+            "ORDER_LATE": "Late orders",
+            "CUSTOMER_ORDER_REQUESTED": "New customer orders"
+        }
+    },
+    "custom-order-title": "Order jerseys",
+    "custom-order-cta": "Design your jersey",
+    "feature-custom-order-label": "Custom jersey orders",
+    "feature-custom-order-description": "Customers order new jerseys and kits online with a 3D preview.",
+    "customOrder": {
+        "next": "Next",
+        "yes": "Yes",
+        "no": "No",
+        "added": "Added",
+        "notAdded": "Not added",
+        "steps": {
+            "basics": "Basics",
+            "kits": "Kits",
+            "design": "Design",
+            "players": "Players and sizes",
+            "contact": "Contact",
+            "review": "Review"
+        },
+        "basics": {
+            "sport": "Sport",
+            "itemType": "What do you need?",
+            "designType": "Design"
+        },
+        "sport": {
+            "FOOTBALL": "Football",
+            "BASKETBALL": "Basketball"
+        },
+        "itemType": {
+            "JERSEY": "Jersey",
+            "FULL_KIT": "Full kit"
+        },
+        "itemTypeHint": {
+            "JERSEY": "Shirt only",
+            "FULL_KIT": "Jersey and shorts, no socks"
+        },
+        "designType": {
+            "TEMPLATE": "Template",
+            "CUSTOM": "Custom design"
+        },
+        "designTypeHint": {
+            "TEMPLATE": "Pick one of our designs",
+            "CUSTOM": "Describe your idea"
+        },
+        "variant": {
+            "HOME": "Home kit",
+            "AWAY": "Away kit"
+        },
+        "role": {
+            "PLAYER": "Player",
+            "GOALKEEPER": "Goalkeeper"
+        },
+        "kits": {
+            "homeRequired": "Every order includes the home kit.",
+            "addAway": "Add an away kit"
+        },
+        "design": {
+            "brief": "Describe your design",
+            "briefPlaceholder": "Colors, pattern, anything you have in mind",
+            "teamName": "Team or order name",
+            "printTeamName": "Print it on all shirts",
+            "logo": "Logo",
+            "reference": "Reference image"
+        },
+        "template": {
+            "fb-classic-stripes": "Classic stripes",
+            "fb-meadow-hoops": "Meadow hoops",
+            "fb-skyline-sash": "Skyline sash",
+            "fb-night-shards": "Night shards",
+            "gk-volt-chevron": "Volt chevron",
+            "gk-deep-violet": "Deep violet",
+            "bb-court-classic": "Court classic",
+            "bb-midnight-gold": "Midnight gold",
+            "bb-fire-wave": "Fire wave"
+        },
+        "players": {
+            "named": "Print names and numbers",
+            "name": "Name",
+            "number": "No.",
+            "size": "Size",
+            "quantity": "Qty",
+            "add": "Add a player",
+            "remove": "Remove player {{ROW}}",
+            "fieldOfPlayer": "{{FIELD}}, player {{ROW}}",
+            "copyFromHome": "Copy players and sizes from home",
+            "total": "Total pieces: {{TOTAL}}",
+            "repeated": "{{KIT}}: same number used more than once: {{NUMBERS}}"
+        },
+        "preview": {
+            "label": "Jersey preview",
+            "hint": "Use the left and right arrow keys to turn it.",
+            "loading": "Loading the preview",
+            "front": "Front",
+            "back": "Back",
+            "neutral": "plain shirt"
+        },
+        "file": {
+            "hint": "PNG, JPEG or WEBP, up to 1 MB. Larger images are made smaller for you.",
+            "addAgain": "Files are not kept after a reload. Please add them again.",
+            "wrongType": "Only PNG, JPEG and WEBP images are accepted.",
+            "tooLarge": "The image is still larger than 1 MB. Choose a smaller one."
+        },
+        "confirm": {
+            "discard": "This removes entries you already made. Continue?",
+            "overwrite": "Replace the away entries with the home ones?"
+        },
+        "error": {
+            "sport": "Choose a sport.",
+            "itemType": "Choose jersey or full kit.",
+            "designType": "Choose template or custom design.",
+            "roles": "Choose at least one role for this kit.",
+            "template": "Choose a template.",
+            "brief": "Describe your design.",
+            "tooLong": "This is too long.",
+            "number": "Use 1 or 2 digits.",
+            "size": "Choose a size.",
+            "quantity": "Enter 1 to 500.",
+            "lines": "Add at least one jersey, at most 100 players.",
+            "field": "Please check this field."
+        },
+        "failure": {
+            "network": "We could not reach the server. Your entries are kept, please try again.",
+            "invalid": "Some entries were not accepted. Please check them and try again.",
+            "unavailable": "Ordering is not available at the moment.",
+            "notFound": "We could not find that order or company.",
+            "conflict": "This order can no longer be edited.",
+            "tooLarge": "The files are too large.",
+            "limit": "The daily limit of orders has been reached. Please try again later.",
+            "general": "Something went wrong. Please try again."
+        },
+        "review": {
+            "note": "No payment now. We will check your request and contact you.",
+            "incomplete": "Some steps are not finished yet. Press Send to jump to the first one.",
+            "send": "Send order"
+        },
+        "success": {
+            "title": "Order sent",
+            "text": "Keep this tracking ID. You need it to follow and edit your order.",
+            "copyId": "Copy ID",
+            "copyLink": "Copy tracking link",
+            "ok": "OK"
+        },
+        "tracking": {
+            "title": "Your request",
+            "edit": "Edit order",
+            "saved": "Your changes are saved.",
+            "pending": "We received your order. We will check the details and contact you before work on the design starts.",
+            "stillEditable": "You can still edit it until then.",
+            "CANCELED": "This order is canceled.",
+            "PAUSED": "This order is paused."
+        },
+        "staff": {
+            "tab": "Customer request",
+            "marker": "Customer order",
+            "downloadLogo": "Download logo",
+            "downloadReference": "Download reference",
+            "downloadFailed": "The file could not be downloaded."
         }
     }
 }

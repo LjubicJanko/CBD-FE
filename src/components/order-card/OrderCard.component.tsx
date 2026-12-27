@@ -14,6 +14,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import ReportProblemIcon from '@mui/icons-material/ReportProblem';
 import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
 import CallMergeIcon from '@mui/icons-material/CallMerge';
+import StorefrontIcon from '@mui/icons-material/Storefront';
 import { Rating, Tooltip } from '@mui/material';
 import { formatDate } from '../../util/date';
 import { useIsCompanyAdmin } from '../../hooks/useRole';
@@ -87,6 +88,11 @@ const OrderCardComponent = ({
           {order.extension && (
             <Tooltip title={t('extension')}>
               <CallMergeIcon sx={{ color: theme.PRIMARY_2, fontSize: 20, marginRight: '4px', verticalAlign: 'text-bottom' }} />
+            </Tooltip>
+          )}
+          {order.customerOrder && (
+            <Tooltip title={t('customOrder.staff.marker')}>
+              <StorefrontIcon sx={{ color: theme.PRIMARY_2, fontSize: 20, marginRight: '4px', verticalAlign: 'text-bottom' }} />
             </Tooltip>
           )}
           {order.name}

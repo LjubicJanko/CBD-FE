@@ -632,7 +632,8 @@
             "restored": "{{ACTOR}} vraća porudžbinu {{ORDER}}",
             "extensions-combined": "{{ACTOR}} objedinjuje dorade u porudžbinu {{ORDER}}",
             "deadline-at-risk": "Porudžbini {{ORDER}} uskoro ističe rok ({{DATE}})",
-            "deadline-late": "Porudžbina {{ORDER}} kasni (rok: {{DATE}})"
+            "deadline-late": "Porudžbina {{ORDER}} kasni (rok: {{DATE}})",
+            "customer-order-requested": "{{ACTOR}} šalje novu porudžbinu {{ORDER}}"
         },
         "type": {
             "EXTENSION_REQUESTED": "Zahtevi za doradu",
@@ -640,7 +641,166 @@
             "EXECUTION_STATUS_CHANGED": "Pauziranje, otkazivanje, arhiviranje i vraćanje",
             "EXTENSIONS_COMBINED": "Objedinjene dorade",
             "ORDER_AT_RISK": "Porudžbine kojima uskoro ističe rok",
-            "ORDER_LATE": "Porudžbine koje kasne"
+            "ORDER_LATE": "Porudžbine koje kasne",
+            "CUSTOMER_ORDER_REQUESTED": "Nove porudžbine kupaca"
+        }
+    },
+    "custom-order-title": "Poručivanje dresova",
+    "custom-order-cta": "Kreiraj svoj dres",
+    "feature-custom-order-label": "Porudžbine novih dresova",
+    "feature-custom-order-description": "Kupci sami poručuju nove dresove i komplete, uz 3D prikaz.",
+    "customOrder": {
+        "next": "Dalje",
+        "yes": "Da",
+        "no": "Ne",
+        "added": "Dodato",
+        "notAdded": "Nije dodato",
+        "steps": {
+            "basics": "Osnovno",
+            "kits": "Dresovi",
+            "design": "Dizajn",
+            "players": "Igrači i veličine",
+            "contact": "Kontakt",
+            "review": "Pregled"
+        },
+        "basics": {
+            "sport": "Sport",
+            "itemType": "Šta vam treba?",
+            "designType": "Dizajn"
+        },
+        "sport": {
+            "FOOTBALL": "Fudbal",
+            "BASKETBALL": "Košarka"
+        },
+        "itemType": {
+            "JERSEY": "Dres",
+            "FULL_KIT": "Komplet"
+        },
+        "itemTypeHint": {
+            "JERSEY": "Samo majica",
+            "FULL_KIT": "Dres i šorts, bez štucni"
+        },
+        "designType": {
+            "TEMPLATE": "Šablon",
+            "CUSTOM": "Sopstveni dizajn"
+        },
+        "designTypeHint": {
+            "TEMPLATE": "Izaberite neki od naših dizajna",
+            "CUSTOM": "Opišite svoju ideju"
+        },
+        "variant": {
+            "HOME": "Domaći dres",
+            "AWAY": "Gostujući dres"
+        },
+        "role": {
+            "PLAYER": "Igrač",
+            "GOALKEEPER": "Golman"
+        },
+        "kits": {
+            "homeRequired": "Domaći dres je deo svake porudžbine.",
+            "addAway": "Dodaj gostujući dres"
+        },
+        "design": {
+            "brief": "Opišite dizajn",
+            "briefPlaceholder": "Boje, šare, sve što imate na umu",
+            "teamName": "Ime ekipe ili porudžbine",
+            "printTeamName": "Odštampaj na svim majicama",
+            "logo": "Grb",
+            "reference": "Slika za inspiraciju"
+        },
+        "template": {
+            "fb-classic-stripes": "Klasične pruge",
+            "fb-meadow-hoops": "Zelene vodoravne pruge",
+            "fb-skyline-sash": "Crvena dijagonala",
+            "fb-night-shards": "Noćne krhotine",
+            "gk-volt-chevron": "Narandžasta strela",
+            "gk-deep-violet": "Duboka ljubičasta",
+            "bb-court-classic": "Parket klasik",
+            "bb-midnight-gold": "Ponoćno zlato",
+            "bb-fire-wave": "Vatreni talas"
+        },
+        "players": {
+            "named": "Štampaj imena i brojeve",
+            "name": "Ime",
+            "number": "Broj",
+            "size": "Veličina",
+            "quantity": "Kom.",
+            "add": "Dodaj igrača",
+            "remove": "Ukloni igrača {{ROW}}",
+            "fieldOfPlayer": "{{FIELD}}, igrač {{ROW}}",
+            "copyFromHome": "Prekopiraj igrače i veličine sa domaćeg",
+            "total": "Ukupno komada: {{TOTAL}}",
+            "repeated": "{{KIT}}: isti broj više puta: {{NUMBERS}}"
+        },
+        "preview": {
+            "label": "Prikaz dresa",
+            "hint": "Okrenite ga strelicama levo i desno.",
+            "loading": "Učitavanje prikaza",
+            "front": "Spreda",
+            "back": "Otpozadi",
+            "neutral": "neutralna majica"
+        },
+        "file": {
+            "hint": "PNG, JPEG ili WEBP, do 1 MB. Veće slike ćemo smanjiti umesto vas.",
+            "addAgain": "Fajlovi se ne čuvaju posle osvežavanja stranice. Dodajte ih ponovo.",
+            "wrongType": "Prihvatamo samo PNG, JPEG i WEBP slike.",
+            "tooLarge": "Slika je i dalje veća od 1 MB. Izaberite manju."
+        },
+        "confirm": {
+            "discard": "Ovim brišete podatke koje ste uneli. Da li želite da nastavite?",
+            "overwrite": "Da li da podaci za domaći dres zamene one za gostujući?"
+        },
+        "error": {
+            "sport": "Izaberite sport.",
+            "itemType": "Izaberite dres ili komplet.",
+            "designType": "Izaberite šablon ili sopstveni dizajn.",
+            "roles": "Izaberite bar jednu ulogu za ovaj dres.",
+            "template": "Izaberite šablon.",
+            "brief": "Opišite dizajn.",
+            "tooLong": "Uneti tekst je predugačak.",
+            "number": "Unesite jednu ili dve cifre.",
+            "size": "Izaberite veličinu.",
+            "quantity": "Unesite od 1 do 500.",
+            "lines": "Dodajte bar jedan dres, a najviše 100 igrača.",
+            "field": "Proverite ovo polje."
+        },
+        "failure": {
+            "network": "Nismo uspeli da se povežemo sa serverom. Uneti podaci su sačuvani, pokušajte ponovo.",
+            "invalid": "Neki podaci nisu prihvaćeni. Proverite ih i pokušajte ponovo.",
+            "unavailable": "Poručivanje trenutno nije dostupno.",
+            "notFound": "Nismo pronašli tu porudžbinu ili kompaniju.",
+            "conflict": "Ovu porudžbinu više nije moguće menjati.",
+            "tooLarge": "Fajlovi su preveliki.",
+            "limit": "Dostignut je dnevni limit porudžbina. Pokušajte kasnije.",
+            "general": "Došlo je do greške. Pokušajte ponovo."
+        },
+        "review": {
+            "note": "Sada ništa ne plaćate. Proverićemo porudžbinu i javiti vam se.",
+            "incomplete": "Neki koraci još nisu završeni. Pritisnite „Pošalji porudžbinu“ da biste prešli na prvi od njih.",
+            "send": "Pošalji porudžbinu"
+        },
+        "success": {
+            "title": "Porudžbina je poslata",
+            "text": "Sačuvajte ovaj ID za praćenje. Potreban vam je za praćenje i izmenu porudžbine.",
+            "copyId": "Kopiraj ID",
+            "copyLink": "Kopiraj link za praćenje",
+            "ok": "U redu"
+        },
+        "tracking": {
+            "title": "Vaša porudžbina dresova",
+            "edit": "Izmena porudžbine",
+            "saved": "Izmene su sačuvane.",
+            "pending": "Primili smo vašu porudžbinu. Proverićemo podatke i javiti vam se pre nego što počnemo sa dizajnom.",
+            "stillEditable": "Do tada je možete menjati.",
+            "CANCELED": "Ova porudžbina je otkazana.",
+            "PAUSED": "Ova porudžbina je pauzirana."
+        },
+        "staff": {
+            "tab": "Zahtev kupca",
+            "marker": "Porudžbina kupca",
+            "downloadLogo": "Preuzmi grb",
+            "downloadReference": "Preuzmi sliku za inspiraciju",
+            "downloadFailed": "Preuzimanje fajla nije uspelo."
         }
     }
 }

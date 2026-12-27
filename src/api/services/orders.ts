@@ -6,10 +6,12 @@ import {
   GetAllPaginatedResponse,
   OrderExecutionStatus,
   OrderStatus,
+  OrderTracking,
   OrderUpdatePayload,
 } from '../../types/Order';
 import { NewPayment, Payment } from '../../types/Payment';
 import { ApiError } from '../../types/Response';
+import { CustomOrderEdit, FileKind } from '../../types/CustomOrder';
 import client from '../client';
 import privateClient from '../privateClient';
 import {
@@ -223,6 +225,25 @@ const deletePayment = async (id: number, paymentId: number) =>
 const createOrderExtension = async (tenantSlug: string, data: OrderExtensionReqDto) =>
   client.post(`/orderExtend/${tenantSlug}/create`, data).then((res) => res.data);
 
+const createCustomOrder = async (tenantSlug: string, form: FormData) =>
+  client
+    .post(`/public/custom-orders/${tenantSlug}`, form)
+    .then((res) => res.data as { trackingId: string });
+
+const editCustomOrder = async (
+  tenantSlug: string,
+  trackingId: string,
+  data: CustomOrderEdit
+) =>
+  client
+    .put(`/public/custom-orders/${tenantSlug}/${trackingId}`, data)
+    .then((res) => res.data as OrderTracking);
+
+const downloadOrderFile = async (id: number, kind: FileKind) =>
+  privateClient
+    .get(`/orders/${id}/files/${kind}`, { responseType: 'blob' })
+    .then((res) => res.data as Blob);
+
 const editContactInfo = async (id: number, data: ContactInfoData) =>
   privateClient
     .put(`/orders/editContactInfo/${id}`, data)
@@ -259,6 +280,9 @@ export default {
   deletePayment,
   fetchPaginated,
   createOrderExtension,
+  createCustomOrder,
+  editCustomOrder,
+  downloadOrderFile,
   editContactInfo,
   editExtension,
   editShipmentInfo,

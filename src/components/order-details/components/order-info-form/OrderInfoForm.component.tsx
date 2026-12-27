@@ -65,6 +65,8 @@ const buildOrderUpdatePayload = (
   delete payload.printFilesUrl;
   delete payload.note;
   delete payload.internalNote;
+  delete payload.customerOrder;
+  delete payload.customOrder;
 
   if (isNoteVisible) payload.note = values.note ?? '';
   if (isAdmin) {

@@ -374,6 +374,42 @@ export const IdTrackingDetailsContainer = styled.div`
       }
     }
 
+    &__execution {
+      margin-bottom: 14px;
+    }
+
+    &__request {
+      width: 70%;
+      margin-bottom: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+
+      ${mobile(css`
+        width: 100%;
+      `)}
+
+      &--title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-left: 8px;
+        color: ${theme.SECONDARY_1};
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      &__container {
+        padding: 24px;
+        border-radius: 8px;
+        background-color: ${theme.SURFACE_4};
+
+        ${mobile(css`
+          padding: 16px 12px;
+        `)}
+      }
+    }
+
     &__edit-btn {
       color: ${theme.PRIMARY_2} !important;
       margin-left: 8px;
